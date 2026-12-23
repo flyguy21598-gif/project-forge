@@ -2,10 +2,13 @@
 
 **100% Free, Local-First Software Engineering Automation Platform (MIT License)**
 
+[![CI](https://github.com/flyguy21598-gif/project-forge/actions/workflows/ci.yml/badge.svg)](https://github.com/flyguy21598-gif/project-forge/actions/workflows/ci.yml)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 ![Python: 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg)
 ![Local-First: 0 Cloud Deps](https://img.shields.io/badge/Local--First-Zero%20Cloud%20%2F%20Zero%20Paid%20APIs-2E7D32.svg)
 ![SARIF 2.1.0](https://img.shields.io/badge/SARIF-2.1.0%20GitHub%20Code%20Scanning-1F6FEB.svg)
+
+**[Live Showcase &amp; Docs](https://flyguy21598-gif.github.io/project-forge/)** · **[v1.0.0 Release](https://github.com/flyguy21598-gif/project-forge/releases/tag/v1.0.0)** · **[Discussions](https://github.com/flyguy21598-gif/project-forge/discussions)**
 
 Inspect any local repository in ~2–3 seconds with **evidence-based AST diagnostics**, **redacted static security analysis**, a **consent-gated pytest testing laboratory**, **7 auto-generated Markdown engineering reports**, **SARIF 2.1.0 / JSON / CSV exports**, and **SQLite run-to-run verification** proving whether issues were actually fixed.
 
@@ -43,7 +46,28 @@ Inspect any local repository in ~2–3 seconds with **evidence-based AST diagnos
 
 ## 30-Second Quick Start
 
-### Option 1: One-Command Local Startup (Python + Node)
+### Option 1: Docker (Zero-Clone via GitHub Container Registry)
+
+```bash
+docker run --rm -p 127.0.0.1:8765:8765 \
+  -v "$(pwd):/repos/workspace:ro" \
+  ghcr.io/flyguy21598-gif/project-forge:latest
+```
+
+Or with Docker Compose from source:
+
+```bash
+FORGE_REPOS_DIR=/path/to/your/code docker compose up --build
+```
+
+### Option 2: Direct `pip install` from GitHub Releases (CLI + API)
+
+```bash
+pip install https://github.com/flyguy21598-gif/project-forge/releases/download/v1.0.0/project_forge-1.0.0-py3-none-any.whl
+forge inspect . --fail-on high --sarif-out forge-results.sarif
+```
+
+### Option 3: One-Command Local Startup (Full Web Dashboard + API)
 
 ```bash
 ./start.sh
@@ -51,15 +75,7 @@ Inspect any local repository in ~2–3 seconds with **evidence-based AST diagnos
 
 `start.sh` automatically creates `.venv`, installs pinned dependencies, builds the React/TypeScript frontend if needed, initializes SQLite storage (`.forge_data/forge.db`), and starts the dashboard & REST API at `http://127.0.0.1:8765` (OpenAPI docs at `/docs`).
 
-### Option 2: Docker Compose (Self-Hosted)
-
-```bash
-FORGE_REPOS_DIR=/path/to/your/code docker compose up --build
-```
-
-Then open `http://127.0.0.1:8765` and inspect `/repos/workspace` or the bundled `validation_fixture`.
-
-### Option 3: CLI Only (Terminal / CI)
+### Option 4: CLI Only (Terminal / CI)
 
 ```bash
 # Static inspection + generate 7 Markdown reports + JSON/CSV/SARIF exports
@@ -81,7 +97,7 @@ Then open `http://127.0.0.1:8765` and inspect `/repos/workspace` or the bundled 
 .venv/bin/forge export <RUN_ID> --format csv --dataset diagnostics --out diagnostics.csv
 ```
 
-### Option 4: Drop-In GitHub Action (GitHub Code Scanning)
+### Option 5: Drop-In GitHub Action (GitHub Code Scanning)
 
 ```yaml
 name: Project Forge Code & Security Scan

@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PROJECT FORGE — Free Local-First Software Engineering Automation Platform</title>
+    <meta
+      name="description"
+      content="100% free, MIT-licensed local-first Python AST diagnostics, redacted static security checks, consent-gated pytest lab, SARIF 2.1.0 Code Scanning, and reproducible engineering reports."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: hsl(210, 22%, 97%);
+        --surface: #ffffff;
+        --ink: hsl(215, 28%, 14%);
+        --muted: hsl(215, 14%, 40%);
+        --border: hsl(214, 18%, 86%);
+        --accent: hsl(212, 68%, 38%);
+        --accent-hover: hsl(212, 72%, 30%);
+        --code-bg: hsl(216, 22%, 13%);
+        --code-ink: hsl(210, 20%, 92%);
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+        line-height: 1.6;
+      }
+      header {
+        background: hsl(215, 26%, 14%);
+        color: #fff;
+        padding: 48px 24px 56px;
+        border-bottom: 1px solid hsl(215, 22%, 22%);
+      }
+      .wrap {
+        max-width: 1080px;
+        margin: 0 auto;
+      }
+      .top-nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 36px;
+        flex-wrap: wrap;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        color: #fff;
+        text-decoration: none;
+      }
+      .glyph {
+        width: 30px;
+        height: 30px;
+        border-radius: 6px;
+        background: var(--accent);
+        display: grid;
+        place-items: center;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 14px;
+      }
+      .nav-links {
+        display: flex;
+        gap: 18px;
+        font-size: 14px;
+      }
+      .nav-links a {
+        color: hsl(210, 18%, 84%);
+        text-decoration: none;
+      }
+      .nav-links a:hover { color: #fff; }
+      h1 {
+        font-size: clamp(28px, 4.5vw, 44px);
+        line-height: 1.15;
+        letter-spacing: -0.02em;
+        margin: 0 0 16px;
+        max-width: 780px;
+      }
+      .lead {
+        font-size: 17px;
+        color: hsl(210, 18%, 82%);
+        max-width: 700px;
+        margin: 0 0 28px;
+      }
+      .cta-row {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        padding: 10px 18px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 14px;
+        text-decoration: none;
+        border: 1px solid transparent;
+        cursor: pointer;
+        font-family: inherit;
+      }
+      .btn-primary {
+        background: var(--accent);
+        color: #fff;
+      }
+      .btn-primary:hover { background: var(--accent-hover); }
+      .btn-ghost {
+        background: rgba(255, 255, 255, 0.08);
+        color: #fff;
+        border-color: rgba(255, 255, 255, 0.22);
+      }
+      .btn-ghost:hover { background: rgba(255, 255, 255, 0.16); }
+      main {
+        padding: 40px 24px 72px;
+      }
+      .section {
+        margin-bottom: 44px;
+      }
+      h2 {
+        font-size: 22px;
+        letter-spacing: -0.015em;
+        margin: 0 0 14px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+        gap: 16px;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 20px;
+      }
+      .card h3 {
+        margin: 0 0 8px;
+        font-size: 16px;
+      }
+      .card p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+      .tabs {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      .tab-btn {
+        padding: 7px 14px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--ink);
+        font-weight: 600;
+        font-size: 13px;
+        cursor: pointer;
+        font-family: inherit;
+      }
+      .tab-btn.active {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+      pre {
+        margin: 0;
+        background: var(--code-bg);
+        color: var(--code-ink);
+        padding: 16px 18px;
+        border-radius: 8px;
+        overflow-x: auto;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 13px;
+        line-height: 1.55;
+      }
+      .shot-frame {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px;
+      }
+      .shot-frame img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+      }
+      .shot-caption {
+        margin-top: 10px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      footer {
+        border-top: 1px solid var(--border);
+        padding: 24px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      footer a { color: var(--accent); text-decoration: none; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="top-nav">
+          <a class="brand" href="https://github.com/flyguy21598-gif/project-forge">
+            <span class="glyph">PF</span>
+            <span>PROJECT FORGE</span>
+          </a>
+          <nav class="nav-links">
+            <a href="#quickstart">Quick Start</a>
+            <a href="#modules">Modules</a>
+            <a href="#screenshots">Screenshots</a>
+            <a href="https://github.com/flyguy21598-gif/project-forge">GitHub Repo</a>
+            <a href="https://github.com/flyguy21598-gif/project-forge/releases">Releases</a>
+          </nav>
+        </div>
+        <h1>Local-First Code Diagnostics, Security Inspection &amp; Reproducible Engineering Reports</h1>
+        <p class="lead">
+          100% free, MIT-licensed, and completely offline. Analyze repositories in seconds, enforce
+          SARIF 2.1.0 CI quality gates, run pytest behind an explicit consent gate, and diff runs in
+          SQLite to prove fixes actually worked.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/flyguy21598-gif/project-forge">
+            View on GitHub
+          </a>
+          <a class="btn btn-ghost" href="https://github.com/flyguy21598-gif/project-forge/releases/tag/v1.0.0">
+            Download v1.0.0 Release
+          </a>
+          <a class="btn btn-ghost" href="#quickstart">30-Second Quick Start</a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="wrap">
+        <section id="quickstart" class="section">
+          <h2>Run Locally or in CI in 30 Seconds</h2>
+          <div class="tabs" role="tablist">
+            <button type="button" class="tab-btn active" onclick="showTab('docker', this)">Docker (GHCR)</button>
+            <button type="button" class="tab-btn" onclick="showTab('local', this)">One-Command Local</button>
+            <button type="button" class="tab-btn" onclick="showTab('pip', this)">pip Install (Wheel)</button>
+            <button type="button" class="tab-btn" onclick="showTab('action', this)">GitHub Action (SARIF)</button>
+          </div>
+          <pre id="code-docker">docker run --rm -p 127.0.0.1:8765:8765 -v "$(pwd):/repos/workspace:ro" \
+  ghcr.io/flyguy21598-gif/project-forge:latest</pre>
+          <pre id="code-local" style="display:none">git clone https://github.com/flyguy21598-gif/project-forge.git
+cd project-forge
+./start.sh</pre>
+          <pre id="code-pip" style="display:none">pip install https://github.com/flyguy21598-gif/project-forge/releases/download/v1.0.0/project_forge-1.0.0-py3-none-any.whl
+forge inspect . --fail-on high --sarif-out forge-results.sarif</pre>
+          <pre id="code-action" style="display:none">- uses: flyguy21598-gif/project-forge@v1
+  with:
+    path: "."
+    fail-on: "critical"
+    sarif-output: "forge-results.sarif"
+- uses: github/codeql-action/upload-sarif@v3
+  if: always()
+  with:
+    sarif_file: forge-results.sarif</pre>
+        </section>
+
+        <section id="screenshots" class="section">
+          <h2>Live Dashboard Views (Real Captured Runs)</h2>
+          <div class="tabs">
+            <button type="button" class="tab-btn active" onclick="showShot('assets/dashboard-overview.png', 'Repository Intelligence, KPIs, language distribution, missing docs, and SHA-256 project fingerprint.', this)">Overview</button>
+            <button type="button" class="tab-btn" onclick="showShot('assets/dashboard-diagnostics.png', 'Evidence-backed diagnostics showing all 6 mandatory fields: location, severity, evidence, reproduction, fix, and verification method.', this)">Diagnostics</button>
+            <button type="button" class="tab-btn" onclick="showShot('assets/dashboard-testlab.png', 'Consent-gated Testing Laboratory with isolated subprocess execution, timeout control, failure categorization, and targeted failed-test re-runs.', this)">Testing Lab</button>
+            <button type="button" class="tab-btn" onclick="showShot('assets/dashboard-history-compare.png', 'SQLite run persistence, one-click Run Reproduction, and Run Comparison proving resolved vs persisting findings.', this)">History &amp; Compare</button>
+          </div>
+          <div class="shot-frame">
+            <img id="active-shot" src="assets/dashboard-overview.png" alt="PROJECT FORGE Dashboard Screenshot" />
+            <div id="active-caption" class="shot-caption">
+              Repository Intelligence, KPIs, language distribution, missing docs, and SHA-256 project fingerprint.
+            </div>
+          </div>
+        </section>
+
+        <section id="modules" class="section">
+          <h2>What’s Inside (Modules A–I)</h2>
+          <div class="grid">
+            <div class="card">
+              <h3>Repository Intelligence</h3>
+              <p>Recursive file inventory, language/framework detection, manifest parsing, entry points, missing docs, unreferenced files, code duplication, and SHA-256 fingerprinting.</p>
+            </div>
+            <div class="card">
+              <h3>Evidence-Based Code Diagnostics</h3>
+              <p>Python AST &amp; JSON/JSONC/TOML/YAML/INI analysis distinguishing confirmed defects from static indicators, with reproduction steps, fixes, and verification methods.</p>
+            </div>
+            <div class="card">
+              <h3>Consent-Gated Testing Lab</h3>
+              <p>Static test discovery first; executes pytest only after explicit user confirmation inside an isolated subprocess with timeout enforcement and failure categorization.</p>
+            </div>
+            <div class="card">
+              <h3>Static Security Inspection</h3>
+              <p>Redacted credential &amp; API key checks, unsafe configs, offline CVE advisories, SQL/eval/subprocess/path-traversal indicators, and transparent non-pentest scoping.</p>
+            </div>
+            <div class="card">
+              <h3>7 Reports + SARIF / JSON / CSV</h3>
+              <p>Auto-generates 7 Markdown engineering documents with SHA-256 checksums, plus SARIF 2.1.0 for GitHub Code Scanning, full JSON manifests, and 5 CSV datasets.</p>
+            </div>
+            <div class="card">
+              <h3>Reproducibility &amp; Time Savings</h3>
+              <p>Persists every run in SQLite with tool versions, config snapshots, environmental diffing, fix-verification comparisons, and user-adjustable manual time baselines.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer>
+      PROJECT FORGE v1.0.0 · MIT License ·
+      <a href="https://github.com/flyguy21598-gif/project-forge">GitHub</a> ·
+      <a href="https://github.com/flyguy21598-gif/project-forge/blob/main/docs/KNOWN_LIMITATIONS.md">Known Limitations</a> ·
+      <a href="https://github.com/flyguy21598-gif/project-forge/blob/main/REPRODUCIBILITY.md">Reproducibility</a>
+    </footer>
+
+    <script>
+      function showTab(name, btn) {
+        ['docker', 'local', 'pip', 'action'].forEach((k) => {
+          document.getElementById('code-' + k).style.display = k === name ? 'block' : 'none';
+        });
+        btn.parentElement.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      function showShot(src, caption, btn) {
+        document.getElementById('active-shot').src = src;
+        document.getElementById('active-caption').textContent = caption;
+        btn.parentElement.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+    </script>
+  </body>
+</html>

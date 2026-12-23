@@ -1,0 +1,25 @@
+name: Bug Report
+description: Report a bug, false positive, or false negative in PROJECT FORGE
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Clear description of the bug or unexpected analyzer finding.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction Steps
+      description: Exact command, config, or minimal code snippet that triggers the issue.
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: "OS, Python version, Node version, PROJECT FORGE version"
+    validations:
+      required: true

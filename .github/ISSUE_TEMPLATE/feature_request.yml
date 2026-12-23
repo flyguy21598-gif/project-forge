@@ -1,0 +1,18 @@
+name: Feature Request
+description: Suggest a new analyzer rule, language support, or dashboard improvement
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Engineering Problem Solved
+      description: What repetitive developer task does this save time on?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Behavior
+      description: How should the CLI, API, or dashboard behave?
+    validations:
+      required: true
