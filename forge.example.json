@@ -1,0 +1,33 @@
+{
+  "ignore_dirs": [
+    ".git",
+    "__pycache__",
+    ".pytest_cache",
+    "node_modules",
+    ".venv",
+    "venv",
+    "dist",
+    "build",
+    ".forge_data"
+  ],
+  "max_file_size_bytes": 2097152,
+  "min_duplicate_lines": 6,
+  "max_function_lines": 60,
+  "max_cyclomatic_complexity": 10,
+  "test_timeout_seconds": 120,
+  "run_tests": false,
+  "user_confirmed_test_execution": false,
+  "selected_test_node_ids": [],
+  "generate_reports": true,
+  "manual_baseline": {
+    "repository_inventory_base_min": 10.0,
+    "repository_inventory_per_10_files_min": 1.0,
+    "code_diagnostics_base_min": 12.0,
+    "code_diagnostics_per_10_files_min": 2.0,
+    "security_inspection_base_min": 10.0,
+    "security_inspection_per_10_files_min": 1.5,
+    "test_lab_base_min": 8.0,
+    "documentation_generation_base_min": 15.0,
+    "reproducibility_export_base_min": 5.0
+  }
+}

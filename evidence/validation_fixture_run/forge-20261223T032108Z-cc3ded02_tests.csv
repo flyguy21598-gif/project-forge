@@ -1,0 +1,8 @@
+run_id,node_id,name,file_path,status,duration_ms,failure_category,message
+forge-20261223T032108Z-cc3ded02,tests/test_broken_import.py::test_broken_import_failure,test_broken_import_failure,tests/test_broken_import.py,failed,1.0,import_error,ModuleNotFoundError: No module named 'definitely_nonexistent_module_for_forge_validation'
+forge-20261223T032108Z-cc3ded02,tests/test_calculator.py::test_add_passing,test_add_passing,tests/test_calculator.py,passed,1.0,,
+forge-20261223T032108Z-cc3ded02,tests/test_calculator.py::test_multiply_passing,test_multiply_passing,tests/test_calculator.py,passed,0.0,,
+forge-20261223T032108Z-cc3ded02,tests/test_calculator.py::test_divide_by_zero_raises_passing,test_divide_by_zero_raises_passing,tests/test_calculator.py,passed,1.0,,
+forge-20261223T032108Z-cc3ded02,tests/test_calculator.py::test_subtract_deliberate_assertion_failure,test_subtract_deliberate_assertion_failure,tests/test_calculator.py,failed,1.0,assertion_failure,"assert 6 == 999
+ +  where 6 = subtract(10, 4)"
+forge-20261223T032108Z-cc3ded02,tests/test_calculator.py::test_runtime_type_error_deliberate_failure,test_runtime_type_error_deliberate_failure,tests/test_calculator.py,failed,1.0,type_or_value_error,"TypeError: can only concatenate str (not ""int"") to str"

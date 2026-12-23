@@ -1,0 +1,18 @@
+services:
+  project-forge:
+    build: .
+    container_name: project-forge
+    ports:
+      - "127.0.0.1:8765:8765"
+    environment:
+      - FORGE_HOST=0.0.0.0
+      - FORGE_PORT=8765
+      - FORGE_DATA_DIR=/data
+    volumes:
+      - forge_data:/data
+      # Mount any local repository directory you want to inspect inside /repos
+      - ${FORGE_REPOS_DIR:-.}:/repos/workspace:ro
+    restart: unless-stopped
+
+volumes:
+  forge_data:

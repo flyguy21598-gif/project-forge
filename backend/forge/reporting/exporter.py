@@ -1,0 +1,568 @@
+"""MODULE G — Reproducibility, Export, and Run Comparison Engine.
+
+Captures runtime environment metadata and tool versions, produces JSON and CSV exports,
+and compares repeated executions to verify whether findings were resolved and document
+any environmental differences that affect exact reproducibility.
+"""
+
+from __future__ import annotations
+
+import csv
+import io
+import json
+import os
+import platform
+import shutil
+import socket
+import subprocess
+import sys
+from typing import Any
+
+from forge import __version__
+from forge.models import (
+    EnvironmentDiff,
+    FindingDelta,
+    RunComparison,
+    RunRecord,
+    TestDelta,
+    ToolEnvironment,
+)
+
+
+def _probe_version(cmd: list[str]) -> str:
+    try:
+        proc = subprocess.run(
+            cmd,
+            capture_output=True,
+            text=True,
+            timeout=5,
+            shell=False,
+        )
+        out = (proc.stdout or proc.stderr or "").strip().splitlines()
+        return out[0][:120] if out else f"exit:{proc.returncode}"
+    except Exception:
+        return "unavailable"
+
+
+def capture_tool_environment() -> ToolEnvironment:
+    """Record exact runtime environment and external tool versions for reproducibility."""
+    tool_versions: dict[str, str] = {}
+    tool_versions["python"] = sys.version.split()[0]
+    tool_versions["pytest"] = _probe_version([sys.executable, "-m", "pytest", "--version"])
+    if shutil.which("git"):
+        tool_versions["git"] = _probe_version(["git", "--version"])
+    if shutil.which("node"):
+        tool_versions["node"] = _probe_version(["node", "--version"])
+    if shutil.which("npm"):
+        tool_versions["npm"] = _probe_version(["npm", "--version"])
+    if shutil.which("go"):
+        tool_versions["go"] = _probe_version(["go", "version"])
+
+    return ToolEnvironment(
+        forge_version=__version__,
+        python_version=platform.python_version(),
+        platform=platform.platform(),
+        os_release=f"{platform.system()} {platform.release()} ({platform.machine()})",
+        hostname=socket.gethostname(),
+        working_directory=os.getcwd(),
+        tool_versions=tool_versions,
+    )
+
+
+def export_run_json(run: RunRecord, include_report_bodies: bool = True) -> str:
+    """Export a complete, self-contained reproducible JSON record."""
+    data = run.model_dump(mode="json")
+    if not include_report_bodies:
+        data["reports"] = {
+            name: {k: v for k, v in rep.items() if k != "content"}
+            for name, rep in data.get("reports", {}).items()
+        }
+    return json.dumps(data, indent=2, sort_keys=False)
+
+
+def export_run_csv(run: RunRecord, dataset: str = "diagnostics") -> str:
+    """Export a run's structured dataset to CSV.
+
+    Supported datasets: 'diagnostics', 'security', 'tests', 'inventory', 'operations'.
+    """
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+
+    if dataset == "diagnostics":
+        writer.writerow(
+            [
+                "run_id",
+                "finding_id",
+                "rule_id",
+                "category",
+                "severity",
+                "evidence_status",
+                "file_path",
+                "line_number",
+                "title",
+                "explanation",
+                "suggested_fix",
+                "verification_method",
+            ]
+        )
+        for d in run.diagnostics:
+            writer.writerow(
+                [
+                    run.run_id,
+                    d.finding_id,
+                    d.rule_id,
+                    d.category,
+                    d.severity.value,
+                    d.evidence_status,
+                    d.file_path,
+                    d.line_number or "",
+                    d.title,
+                    d.explanation,
+                    d.suggested_fix,
+                    d.verification_method,
+                ]
+            )
+
+    elif dataset == "security":
+        writer.writerow(
+            [
+                "run_id",
+                "finding_id",
+                "rule_id",
+                "category",
+                "severity",
+                "classification",
+                "cwe",
+                "owasp",
+                "file_path",
+                "line_number",
+                "title",
+                "evidence",
+                "suggested_fix",
+                "verification_method",
+            ]
+        )
+        for s in run.security_findings:
+            writer.writerow(
+                [
+                    run.run_id,
+                    s.finding_id,
+                    s.rule_id,
+                    s.category,
+                    s.severity.value,
+                    s.classification,
+                    s.cwe or "",
+                    s.owasp or "",
+                    s.file_path,
+                    s.line_number or "",
+                    s.title,
+                    s.evidence,
+                    s.suggested_fix,
+                    s.verification_method,
+                ]
+            )
+
+    elif dataset == "tests":
+        writer.writerow(
+            [
+                "run_id",
+                "node_id",
+                "name",
+                "file_path",
+                "status",
+                "duration_ms",
+                "failure_category",
+                "message",
+            ]
+        )
+        for tc in run.test_result.test_cases:
+            writer.writerow(
+                [
+                    run.run_id,
+                    tc.node_id,
+                    tc.name,
+                    tc.file_path,
+                    tc.status,
+                    tc.duration_ms,
+                    tc.failure_category or "",
+                    tc.message,
+                ]
+            )
+
+    elif dataset == "inventory":
+        writer.writerow(
+            [
+                "run_id",
+                "path",
+                "language",
+                "lines",
+                "size_bytes",
+                "is_test",
+                "is_config",
+                "sha256",
+            ]
+        )
+        for f in run.inventory.files:
+            writer.writerow(
+                [
+                    run.run_id,
+                    f.path,
+                    f.language,
+                    f.lines,
+                    f.size_bytes,
+                    f.is_test,
+                    f.is_config,
+                    f.sha256,
+                ]
+            )
+
+    elif dataset == "operations":
+        writer.writerow(
+            [
+                "run_id",
+                "operation_name",
+                "started_at",
+                "completed_at",
+                "duration_ms",
+                "files_examined",
+                "findings_produced",
+                "tests_executed",
+                "results_generated",
+                "manual_baseline_minutes",
+                "estimated_saved_minutes",
+                "baseline_formula",
+            ]
+        )
+        for op in run.time_savings.operations:
+            writer.writerow(
+                [
+                    run.run_id,
+                    op.operation_name,
+                    op.started_at,
+                    op.completed_at,
+                    op.duration_ms,
+                    op.files_examined,
+                    op.findings_produced,
+                    op.tests_executed,
+                    op.results_generated,
+                    op.manual_baseline_minutes,
+                    op.estimated_saved_minutes,
+                    op.baseline_formula,
+                ]
+            )
+    else:
+        raise ValueError(
+            f"Unsupported CSV dataset '{dataset}'. Choose from: diagnostics, security, tests, inventory, operations."
+        )
+
+    return buf.getvalue()
+
+
+def _sarif_level(severity: str) -> str:
+    if severity in {"critical", "high"}:
+        return "error"
+    if severity == "medium":
+        return "warning"
+    return "note"
+
+
+def export_run_sarif(run: RunRecord) -> str:
+    """Export diagnostics and security findings as SARIF 2.1.0 JSON for GitHub Code Scanning."""
+    rules_by_id: dict[str, dict[str, Any]] = {}
+    results: list[dict[str, Any]] = []
+
+    def _register_rule(rule_id: str, title: str, help_text: str, category: str, cwe: str | None = None) -> None:
+        if rule_id in rules_by_id:
+            return
+        tags = [category, "project-forge"]
+        if cwe:
+            tags.append(cwe)
+        rules_by_id[rule_id] = {
+            "id": rule_id,
+            "name": rule_id,
+            "shortDescription": {"text": title[:160]},
+            "help": {"text": help_text},
+            "properties": {"tags": tags},
+        }
+
+    for d in run.diagnostics:
+        _register_rule(
+            d.rule_id,
+            f"[{d.category}] {d.rule_id}",
+            f"{d.suggested_fix} Verification: {d.verification_method}",
+            d.category,
+        )
+        results.append(
+            {
+                "ruleId": d.rule_id,
+                "level": _sarif_level(d.severity.value),
+                "message": {"text": f"{d.title} — {d.explanation}"},
+                "locations": [
+                    {
+                        "physicalLocation": {
+                            "artifactLocation": {"uri": d.file_path},
+                            "region": {
+                                "startLine": max(1, d.line_number or 1),
+                                **(
+                                    {"endLine": d.end_line}
+                                    if d.end_line and d.end_line >= (d.line_number or 1)
+                                    else {}
+                                ),
+                            },
+                        }
+                    }
+                ],
+                "partialFingerprints": {"primaryLocationLineHash": d.finding_id},
+                "properties": {
+                    "domain": "diagnostics",
+                    "severity": d.severity.value,
+                    "evidence_status": d.evidence_status,
+                },
+            }
+        )
+
+    for s in run.security_findings:
+        _register_rule(
+            s.rule_id,
+            f"[security/{s.category}] {s.rule_id}",
+            f"{s.suggested_fix} Verification: {s.verification_method}",
+            s.category,
+            cwe=s.cwe,
+        )
+        results.append(
+            {
+                "ruleId": s.rule_id,
+                "level": _sarif_level(s.severity.value),
+                "message": {"text": f"{s.title} ({s.classification}) — {s.explanation}"},
+                "locations": [
+                    {
+                        "physicalLocation": {
+                            "artifactLocation": {"uri": s.file_path},
+                            "region": {"startLine": max(1, s.line_number or 1)},
+                        }
+                    }
+                ],
+                "partialFingerprints": {"primaryLocationLineHash": s.finding_id},
+                "properties": {
+                    "domain": "security",
+                    "severity": s.severity.value,
+                    "classification": s.classification,
+                    "cwe": s.cwe,
+                    "owasp": s.owasp,
+                },
+            }
+        )
+
+    sarif_doc = {
+        "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+        "version": "2.1.0",
+        "runs": [
+            {
+                "tool": {
+                    "driver": {
+                        "name": "PROJECT FORGE",
+                        "version": run.environment.forge_version,
+                        "informationUri": "https://github.com/flyguy21598-gif/project-forge",
+                        "rules": list(rules_by_id.values()),
+                    }
+                },
+                "automationDetails": {
+                    "id": f"project-forge/{run.run_id}",
+                    "description": {
+                        "text": f"Fingerprint: {run.project_fingerprint} | Repo: {run.repo_name}"
+                    },
+                },
+                "results": results,
+            }
+        ],
+    }
+    return json.dumps(sarif_doc, indent=2)
+
+
+def _summarize_finding(f: Any) -> dict[str, Any]:
+    return {
+        "finding_id": f.finding_id,
+        "rule_id": f.rule_id,
+        "category": f.category,
+        "severity": f.severity.value,
+        "file_path": f.file_path,
+        "line_number": f.line_number,
+        "title": f.title,
+    }
+
+
+def _compute_finding_delta(base_list: list[Any], target_list: list[Any]) -> FindingDelta:
+    base_map = {f.finding_id: f for f in base_list}
+    target_map = {f.finding_id: f for f in target_list}
+
+    resolved = [_summarize_finding(base_map[fid]) for fid in base_map if fid not in target_map]
+    persisting = [_summarize_finding(target_map[fid]) for fid in target_map if fid in base_map]
+    newly = [_summarize_finding(target_map[fid]) for fid in target_map if fid not in base_map]
+    return FindingDelta(resolved=resolved, persisting=persisting, newly_introduced=newly)
+
+
+def _compute_env_diffs(base: RunRecord, target: RunRecord) -> list[EnvironmentDiff]:
+    diffs: list[EnvironmentDiff] = []
+
+    if base.environment.forge_version != target.environment.forge_version:
+        diffs.append(
+            EnvironmentDiff(
+                field="forge_version",
+                base_value=base.environment.forge_version,
+                target_value=target.environment.forge_version,
+                impact="Analyzer rules or thresholds may differ between PROJECT FORGE versions.",
+            )
+        )
+    if base.environment.python_version != target.environment.python_version:
+        diffs.append(
+            EnvironmentDiff(
+                field="python_version",
+                base_value=base.environment.python_version,
+                target_value=target.environment.python_version,
+                impact="Stdlib module list, AST syntax support, and test execution may vary across Python versions.",
+            )
+        )
+    if base.environment.os_release != target.environment.os_release:
+        diffs.append(
+            EnvironmentDiff(
+                field="os_release",
+                base_value=base.environment.os_release,
+                target_value=target.environment.os_release,
+                impact="OS-specific behaviors, paths, and timing may differ.",
+            )
+        )
+
+    all_tools = sorted(
+        set(base.environment.tool_versions.keys()) | set(target.environment.tool_versions.keys())
+    )
+    for tool in all_tools:
+        bv = base.environment.tool_versions.get(tool, "absent")
+        tv = target.environment.tool_versions.get(tool, "absent")
+        if bv != tv:
+            diffs.append(
+                EnvironmentDiff(
+                    field=f"tool:{tool}",
+                    base_value=bv,
+                    target_value=tv,
+                    impact=f"Tool `{tool}` version changed; test discovery or execution behavior may differ.",
+                )
+            )
+
+    # Config snapshot differences (excluding baseline minutes which don't affect findings)
+    base_cfg = base.config_snapshot.model_dump()
+    target_cfg = target.config_snapshot.model_dump()
+    for key in (
+        "min_duplicate_lines",
+        "max_function_lines",
+        "max_cyclomatic_complexity",
+        "run_tests",
+        "test_timeout_seconds",
+        "ignore_dirs",
+    ):
+        if base_cfg.get(key) != target_cfg.get(key):
+            diffs.append(
+                EnvironmentDiff(
+                    field=f"config:{key}",
+                    base_value=str(base_cfg.get(key)),
+                    target_value=str(target_cfg.get(key)),
+                    impact=f"Analysis configuration `{key}` differs between runs, preventing exact 1:1 reproduction.",
+                )
+            )
+
+    if base.project_fingerprint != target.project_fingerprint:
+        diffs.append(
+            EnvironmentDiff(
+                field="project_fingerprint",
+                base_value=base.project_fingerprint[:16],
+                target_value=target.project_fingerprint[:16],
+                impact="Repository file contents changed between runs (expected when verifying fixes).",
+            )
+        )
+
+    return diffs
+
+
+def compare_run_records(base: RunRecord, target: RunRecord) -> RunComparison:
+    """Compare two RunRecords to verify problem resolution and track reproducibility deltas."""
+    env_diffs = _compute_env_diffs(base, target)
+    diag_delta = _compute_finding_delta(base.diagnostics, target.diagnostics)
+    sec_delta = _compute_finding_delta(base.security_findings, target.security_findings)
+
+    base_cases = {tc.node_id: tc.status for tc in base.test_result.test_cases}
+    target_cases = {tc.node_id: tc.status for tc in target.test_result.test_cases}
+
+    newly_passing: list[str] = []
+    newly_failing: list[str] = []
+    still_failing: list[str] = []
+    still_passing: list[str] = []
+
+    for nid in sorted(set(base_cases.keys()) & set(target_cases.keys())):
+        bs = base_cases[nid]
+        ts = target_cases[nid]
+        if bs in {"failed", "error"} and ts == "passed":
+            newly_passing.append(nid)
+        elif bs == "passed" and ts in {"failed", "error"}:
+            newly_failing.append(nid)
+        elif bs in {"failed", "error"} and ts in {"failed", "error"}:
+            still_failing.append(nid)
+        elif bs == "passed" and ts == "passed":
+            still_passing.append(nid)
+
+    added_tests = sorted(set(target_cases.keys()) - set(base_cases.keys()))
+    removed_tests = sorted(set(base_cases.keys()) - set(target_cases.keys()))
+
+    test_delta = TestDelta(
+        base_executed=base.test_result.executed,
+        target_executed=target.test_result.executed,
+        newly_passing=newly_passing,
+        newly_failing=newly_failing,
+        still_failing=still_failing,
+        still_passing=still_passing,
+        added_tests=added_tests,
+        removed_tests=removed_tests,
+        summary_base={
+            "total": base.test_result.total_run,
+            "passed": base.test_result.passed,
+            "failed": base.test_result.failed,
+            "errors": base.test_result.errors,
+            "skipped": base.test_result.skipped,
+        },
+        summary_target={
+            "total": target.test_result.total_run,
+            "passed": target.test_result.passed,
+            "failed": target.test_result.failed,
+            "errors": target.test_result.errors,
+            "skipped": target.test_result.skipped,
+        },
+    )
+
+    same_fp = base.project_fingerprint == target.project_fingerprint
+    exact_repro = same_fp and len(env_diffs) == 0
+
+    return RunComparison(
+        base_run_id=base.run_id,
+        target_run_id=target.run_id,
+        base_repo_path=base.repo_path,
+        target_repo_path=target.repo_path,
+        same_repository=base.repo_path == target.repo_path,
+        same_fingerprint=same_fp,
+        base_fingerprint=base.project_fingerprint,
+        target_fingerprint=target.project_fingerprint,
+        exact_reproduction_possible=exact_repro,
+        environmental_differences=env_diffs,
+        diagnostic_delta=diag_delta,
+        security_delta=sec_delta,
+        test_delta=test_delta,
+        metrics_delta={
+            "diagnostics_before": len(base.diagnostics),
+            "diagnostics_after": len(target.diagnostics),
+            "diagnostics_net_change": len(target.diagnostics) - len(base.diagnostics),
+            "security_before": len(base.security_findings),
+            "security_after": len(target.security_findings),
+            "security_net_change": len(target.security_findings) - len(base.security_findings),
+            "files_before": base.inventory.total_files,
+            "files_after": target.inventory.total_files,
+            "actual_ms_before": base.time_savings.total_actual_ms,
+            "actual_ms_after": target.time_savings.total_actual_ms,
+        },
+    )

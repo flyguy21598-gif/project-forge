@@ -1,0 +1,7 @@
+run_id,operation_name,started_at,completed_at,duration_ms,files_examined,findings_produced,tests_executed,results_generated,manual_baseline_minutes,estimated_saved_minutes,baseline_formula
+forge-20261223T032111Z-0eed5bce,repository_intelligence,2026-12-23T03:21:11.267536+00:00,2026-12-23T03:21:11.572251+00:00,304.71,106,43,0,1,20.6,20.5949,10.0 min base + (106 files / 10) × 1.0 min
+forge-20261223T032111Z-0eed5bce,code_diagnostics,2026-12-23T03:21:11.572386+00:00,2026-12-23T03:21:12.430204+00:00,857.81,106,174,0,174,33.2,33.1857,12.0 min base + (106 files / 10) × 2.0 min
+forge-20261223T032111Z-0eed5bce,security_inspection,2026-12-23T03:21:12.430353+00:00,2026-12-23T03:21:12.830333+00:00,399.98,106,18,0,18,25.9,25.8933,10.0 min base + (106 files / 10) × 1.5 min
+forge-20261223T032111Z-0eed5bce,testing_laboratory,2026-12-23T03:21:12.830485+00:00,2026-12-23T03:21:12.950538+00:00,120.05,11,0,0,1,3.2,3.198,40% × 8.0 min (test discovery & gap analysis only; tests not executed)
+forge-20261223T032111Z-0eed5bce,documentation_generation,2026-12-23T03:21:14.434471+00:00,2026-12-23T03:21:14.436105+00:00,1.62,106,0,0,7,15.0,15.0,15.0 min manual authoring of 7 engineering reports
+forge-20261223T032111Z-0eed5bce,reproducibility_and_persistence,2026-12-23T03:21:12.950815+00:00,2026-12-23T03:21:14.436307+00:00,1485.49,106,0,0,8,5.0,4.9752,"5.0 min manual environment capture, checksums, and logging"

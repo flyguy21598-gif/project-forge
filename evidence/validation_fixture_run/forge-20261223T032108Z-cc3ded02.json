@@ -1,0 +1,1620 @@
+{
+  "run_id": "forge-20261223T032108Z-cc3ded02",
+  "created_at": "2026-12-23T03:21:08.234164+00:00",
+  "completed_at": "2026-12-23T03:21:10.249240+00:00",
+  "status": "completed_with_findings",
+  "repo_path": "/home/antigravity/project-forge/validation_fixture",
+  "repo_name": "validation_fixture",
+  "project_fingerprint": "1eeb8a9e844721764748fa8001bf23f14740da65aca6bd0edc32cec42c391715",
+  "reproduced_from_run_id": null,
+  "config_snapshot": {
+    "ignore_dirs": [
+      ".git",
+      ".hg",
+      ".svn",
+      "__pycache__",
+      ".pytest_cache",
+      ".mypy_cache",
+      ".ruff_cache",
+      "node_modules",
+      ".venv",
+      "venv",
+      "env",
+      "dist",
+      "build",
+      ".next",
+      ".nuxt",
+      "coverage",
+      ".tox",
+      ".eggs",
+      "*.egg-info",
+      ".forge_data",
+      "target"
+    ],
+    "max_file_size_bytes": 2097152,
+    "min_duplicate_lines": 6,
+    "max_function_lines": 60,
+    "max_cyclomatic_complexity": 10,
+    "test_timeout_seconds": 120,
+    "run_tests": true,
+    "user_confirmed_test_execution": true,
+    "selected_test_node_ids": [],
+    "generate_reports": true,
+    "manual_baseline": {
+      "repository_inventory_base_min": 10.0,
+      "repository_inventory_per_10_files_min": 1.0,
+      "code_diagnostics_base_min": 12.0,
+      "code_diagnostics_per_10_files_min": 2.0,
+      "security_inspection_base_min": 10.0,
+      "security_inspection_per_10_files_min": 1.5,
+      "test_lab_base_min": 8.0,
+      "documentation_generation_base_min": 15.0,
+      "reproducibility_export_base_min": 5.0
+    }
+  },
+  "environment": {
+    "forge_version": "1.0.0",
+    "python_version": "3.12.16",
+    "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+    "os_release": "Linux 6.18.65 (x86_64)",
+    "hostname": "devbox",
+    "working_directory": "/home/antigravity/project-forge",
+    "tool_versions": {
+      "python": "3.12.16",
+      "pytest": "pytest 8.3.4",
+      "git": "git version 2.56.1",
+      "node": "v22.23.5",
+      "npm": "12.2.2",
+      "go": "go version go1.24.3 linux/amd64"
+    }
+  },
+  "inventory": {
+    "repo_path": "/home/antigravity/project-forge/validation_fixture",
+    "repo_name": "validation_fixture",
+    "project_fingerprint": "1eeb8a9e844721764748fa8001bf23f14740da65aca6bd0edc32cec42c391715",
+    "total_files": 14,
+    "total_source_files": 10,
+    "total_lines": 218,
+    "total_bytes": 6350,
+    "languages": [
+      {
+        "language": "Python",
+        "file_count": 10,
+        "line_count": 207,
+        "byte_count": 6086,
+        "percentage": 94.95
+      },
+      {
+        "language": "JSON",
+        "file_count": 1,
+        "line_count": 5,
+        "byte_count": 85,
+        "percentage": 2.29
+      },
+      {
+        "language": "Text",
+        "file_count": 1,
+        "line_count": 4,
+        "byte_count": 138,
+        "percentage": 1.83
+      },
+      {
+        "language": "Markdown",
+        "file_count": 1,
+        "line_count": 2,
+        "byte_count": 41,
+        "percentage": 0.92
+      },
+      {
+        "language": "Other",
+        "file_count": 1,
+        "line_count": 0,
+        "byte_count": 0,
+        "percentage": 0.0
+      }
+    ],
+    "frameworks": [
+      {
+        "name": "Flask",
+        "category": "Backend Web Framework",
+        "evidence_files": [
+          "requirements.txt"
+        ],
+        "confidence": "high"
+      },
+      {
+        "name": "Pytest",
+        "category": "Testing Framework",
+        "evidence_files": [
+          "tests/test_calculator.py"
+        ],
+        "confidence": "medium"
+      }
+    ],
+    "dependencies": [
+      {
+        "ecosystem": "python",
+        "name": "PyYAML",
+        "version_spec": "==5.3.1",
+        "source_file": "requirements.txt",
+        "is_dev": false
+      },
+      {
+        "ecosystem": "python",
+        "name": "requests",
+        "version_spec": "==2.28.0",
+        "source_file": "requirements.txt",
+        "is_dev": false
+      },
+      {
+        "ecosystem": "python",
+        "name": "flask",
+        "version_spec": "*",
+        "source_file": "requirements.txt",
+        "is_dev": false
+      }
+    ],
+    "config_files": [
+      "config/broken_config.json",
+      "requirements.txt"
+    ],
+    "entry_points": [],
+    "missing_documentation": [
+      {
+        "name": "README.md (incomplete)",
+        "expected_path": "README.md",
+        "importance": "medium",
+        "rationale": "README.md is very short (40 chars) and likely lacks setup/usage instructions."
+      },
+      {
+        "name": "LICENSE",
+        "expected_path": "LICENSE",
+        "importance": "medium",
+        "rationale": "No license file detected at repository root; usage rights are ambiguous."
+      },
+      {
+        "name": ".gitignore",
+        "expected_path": ".gitignore",
+        "importance": "low",
+        "rationale": "No .gitignore file found at repository root to prevent committing build/env artifacts."
+      },
+      {
+        "name": "CHANGELOG.md / RELEASE_NOTES.md",
+        "expected_path": "CHANGELOG.md",
+        "importance": "low",
+        "rationale": "No release history or changelog document found."
+      },
+      {
+        "name": "Architecture Documentation",
+        "expected_path": "docs/ARCHITECTURE.md",
+        "importance": "medium",
+        "rationale": "Repository contains 8 non-test source files but no dedicated docs/ or architecture guide."
+      }
+    ],
+    "suspicious_or_unused_files": [
+      {
+        "path": "scratch.bak",
+        "reason": "Empty file (0 bytes) \u2014 potentially leftover placeholder or unused artifact.",
+        "size_bytes": 0
+      },
+      {
+        "path": "config/app_settings.py",
+        "reason": "Python module `app_settings` is not referenced by any `import` statement and is not a detected entry point or test module (potential orphan/unused file).",
+        "size_bytes": 264
+      },
+      {
+        "path": "src/app.py",
+        "reason": "Python module `app` is not referenced by any `import` statement and is not a detected entry point or test module (potential orphan/unused file).",
+        "size_bytes": 1736
+      },
+      {
+        "path": "src/broken_syntax.py",
+        "reason": "Python module `broken_syntax` is not referenced by any `import` statement and is not a detected entry point or test module (potential orphan/unused file).",
+        "size_bytes": 195
+      },
+      {
+        "path": "src/duplicated_a.py",
+        "reason": "Python module `duplicated_a` is not referenced by any `import` statement and is not a detected entry point or test module (potential orphan/unused file).",
+        "size_bytes": 752
+      },
+      {
+        "path": "src/duplicated_b.py",
+        "reason": "Python module `duplicated_b` is not referenced by any `import` statement and is not a detected entry point or test module (potential orphan/unused file).",
+        "size_bytes": 753
+      },
+      {
+        "path": "src/perf_and_dead.py",
+        "reason": "Python module `perf_and_dead` is not referenced by any `import` statement and is not a detected entry point or test module (potential orphan/unused file).",
+        "size_bytes": 876
+      }
+    ],
+    "duplicated_blocks": [
+      {
+        "fingerprint": "6388bc3ba3c2b3d3",
+        "line_count": 14,
+        "occurrences": [
+          {
+            "file_path": "src/duplicated_a.py",
+            "start_line": 5,
+            "end_line": 21
+          },
+          {
+            "file_path": "src/duplicated_b.py",
+            "start_line": 5,
+            "end_line": 21
+          }
+        ],
+        "snippet": "    cleaned: list[dict] = []\n    for record in records:\n        raw_amount = float(record.get(\"amount\", 0.0))\n        tax_rate = float(record.get(\"tax_rate\", 0.08))\n        subtotal = round(raw_amount, 2)\n        tax_amount = round(subtotal * tax_rate, 2)\n        grand_total = round(subtotal + tax_amount, 2)\n        customer = str(record.get(\"customer\", \"unknown\")).strip().upper()\n        cleaned.append(\n                \"customer\": customer,"
+      }
+    ],
+    "directory_tree": [
+      "README.md",
+      "config/app_settings.py",
+      "config/broken_config.json",
+      "requirements.txt",
+      "scratch.bak",
+      "src/__init__.py",
+      "src/app.py",
+      "src/broken_syntax.py",
+      "src/calculator.py",
+      "src/duplicated_a.py",
+      "src/duplicated_b.py",
+      "src/perf_and_dead.py",
+      "tests/test_broken_import.py",
+      "tests/test_calculator.py"
+    ],
+    "files": [
+      {
+        "path": "README.md",
+        "language": "Markdown",
+        "lines": 2,
+        "size_bytes": 41,
+        "sha256": "df36f0e7eb3daa8ff379cb41da0fa5d8ccaa0fa32b2a89e1338d56cbd308200c",
+        "is_test": false,
+        "is_config": false,
+        "is_binary": false
+      },
+      {
+        "path": "requirements.txt",
+        "language": "Text",
+        "lines": 4,
+        "size_bytes": 138,
+        "sha256": "736a089adb3ffc2ac6f1a5b2a97eb172adb45a7219189031a9700e242519108d",
+        "is_test": false,
+        "is_config": true,
+        "is_binary": false
+      },
+      {
+        "path": "scratch.bak",
+        "language": "Other",
+        "lines": 0,
+        "size_bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "is_test": false,
+        "is_config": false,
+        "is_binary": false
+      },
+      {
+        "path": "config/app_settings.py",
+        "language": "Python",
+        "lines": 9,
+        "size_bytes": 264,
+        "sha256": "fa16d4a886d155bc5c0725568218051859ad62ea79b19f04cfc880d0f930d07d",
+        "is_test": false,
+        "is_config": false,
+        "is_binary": false
+      },
+      {
+        "path": "config/broken_config.json",
+        "language": "JSON",
+        "lines": 5,
+        "size_bytes": 85,
+        "sha256": "5301923f72768ca2e7f3a6f19e04213e618e20ceef21b87514fdcf771bb38138",
+        "is_test": false,
+        "is_config": true,
+        "is_binary": false
+      },
+      {
+        "path": "src/__init__.py",
+        "language": "Python",
+        "lines": 1,
+        "size_bytes": 34,
+        "sha256": "9fc949913afad44435fc977c3cd77f8e5267d74f87d3ff76d631503273e19223",
+        "is_test": false,
+        "is_config": false,
+        "is_binary": false
+      },
+      {
+        "path": "src/app.py",
+        "language": "Python",
+        "lines": 57,
+        "size_bytes": 1736,
+        "sha256": "791880a46d5ab2aabf17445eb0e778308889a307d0e15f4356b7cde1fa27977f",
+        "is_test": false,
+        "is_config": false,
+        "is_binary": false
+      },
+      {
+        "path": "src/broken_syntax.py",
+        "language": "Python",
+        "lines": 8,
+        "size_bytes": 195,
+        "sha256": "ca58c9c8164783a7bb26161dd38ae5d9edb63f1622e171209b4896de1a52a975",
+        "is_test": false,
+        "is_config": false,
+        "is_binary": false
+      },
+      {
+        "path": "src/calculator.py",
+        "language": "Python",
+        "lines": 24,
+        "size_bytes": 551,
+        "sha256": "fa88ff8d98d44e6dc7d80615564d0acd481a3c1fdc45ffb45be68e2826f9c267",
+        "is_test": false,
+        "is_config": false,
+        "is_binary": false
+      },
+      {
+        "path": "src/duplicated_a.py",
+        "language": "Python",
+        "lines": 21,
+        "size_bytes": 752,
+        "sha256": "be984f7aed0d37875a1064172d9061f4cea2cd58799f389d49df5d91e9c6b549",
+        "is_test": false,
+        "is_config": false,
+        "is_binary": false
+      },
+      {
+        "path": "src/duplicated_b.py",
+        "language": "Python",
+        "lines": 21,
+        "size_bytes": 753,
+        "sha256": "6cbdd09c54beb29b1d3ae5d81809f15383715444b228087212c4ffae836bd4de",
+        "is_test": false,
+        "is_config": false,
+        "is_binary": false
+      },
+      {
+        "path": "src/perf_and_dead.py",
+        "language": "Python",
+        "lines": 32,
+        "size_bytes": 876,
+        "sha256": "b3e9e6c66383a66d40f253c2a1e3b2f11531303101f7ebad2279128ec18617b8",
+        "is_test": false,
+        "is_config": false,
+        "is_binary": false
+      },
+      {
+        "path": "tests/test_broken_import.py",
+        "language": "Python",
+        "lines": 6,
+        "size_bytes": 204,
+        "sha256": "0c20ed684d13e2e31cde3f97ad0f72fe4559cd8acac77b80dc16e04404f2672e",
+        "is_test": true,
+        "is_config": false,
+        "is_binary": false
+      },
+      {
+        "path": "tests/test_calculator.py",
+        "language": "Python",
+        "lines": 28,
+        "size_bytes": 721,
+        "sha256": "37748d016e7085bbfe7d5e2b775cda54873afbbf32dee8808b9c26a7f319bbce",
+        "is_test": true,
+        "is_config": false,
+        "is_binary": false
+      }
+    ]
+  },
+  "diagnostics": [
+    {
+      "finding_id": "diag-b8c57f20ac54",
+      "rule_id": "DIAG-SYNTAX-001",
+      "category": "syntax",
+      "severity": "critical",
+      "evidence_status": "confirmed",
+      "file_path": "src/broken_syntax.py",
+      "line_number": 6,
+      "end_line": null,
+      "title": "Python SyntaxError in src/broken_syntax.py",
+      "explanation": "Python AST parser failed at line 6: expected ':'. This file cannot be imported or executed.",
+      "evidence": "L5:     total = 0\nL6:     for item in values\nL7:         total += item",
+      "reproduction": "python3 -m py_compile src/broken_syntax.py",
+      "suggested_fix": "Fix the syntax error near the indicated line and ensure balanced delimiters, colons, and indentation.",
+      "verification_method": "Run `python3 -m py_compile src/broken_syntax.py` and confirm exit code 0."
+    },
+    {
+      "finding_id": "diag-460fb7144b5d",
+      "rule_id": "DIAG-CONFIG-001",
+      "category": "configuration",
+      "severity": "high",
+      "evidence_status": "confirmed",
+      "file_path": "config/broken_config.json",
+      "line_number": 5,
+      "end_line": null,
+      "title": "Invalid JSON syntax in config/broken_config.json",
+      "explanation": "JSON parser failed at line 5, column 1: Expecting property name enclosed in double quotes.",
+      "evidence": "L4:   \"trailing_comma_error\": true,\nL5: }",
+      "reproduction": "python3 -m json.tool config/broken_config.json",
+      "suggested_fix": "Correct the JSON syntax error (check trailing commas, quotes, or brackets).",
+      "verification_method": "Run `python3 -m json.tool config/broken_config.json` and confirm exit code 0."
+    },
+    {
+      "finding_id": "diag-403ce3cf4b10",
+      "rule_id": "DIAG-IMPORT-001",
+      "category": "broken_import",
+      "severity": "high",
+      "evidence_status": "confirmed",
+      "file_path": "src/app.py",
+      "line_number": 9,
+      "end_line": null,
+      "title": "Unresolved import `nonexistent_phantom_library_xyz` in src/app.py",
+      "explanation": "Module `nonexistent_phantom_library_xyz` is not part of Python stdlib, not found in the repository, not declared in dependency manifests, and not installed in the active Python environment.",
+      "evidence": "L9: import nonexistent_phantom_library_xyz  # broken import!",
+      "reproduction": "python3 -c \"import nonexistent_phantom_library_xyz\"",
+      "suggested_fix": "Fix the misspelled module name or add `nonexistent_phantom_library_xyz` to `requirements.txt` / `pyproject.toml` and install it.",
+      "verification_method": "Install or correct `nonexistent_phantom_library_xyz` and confirm `python3 -c \"import nonexistent_phantom_library_xyz\"` succeeds."
+    },
+    {
+      "finding_id": "diag-67eb2e16d12b",
+      "rule_id": "DIAG-IMPORT-001",
+      "category": "broken_import",
+      "severity": "high",
+      "evidence_status": "confirmed",
+      "file_path": "src/app.py",
+      "line_number": 10,
+      "end_line": null,
+      "title": "Broken relative import `.does_not_exist_local` in src/app.py",
+      "explanation": "Relative import `.does_not_exist_local` does not resolve to any Python module or package in the repository.",
+      "evidence": "L10: from .does_not_exist_local import missing_helper  # broken relative import!",
+      "reproduction": "python3 -c \"import importlib.util; ...\" or import `src/app.py`",
+      "suggested_fix": "Verify the module path for `.does_not_exist_local` or create the missing module.",
+      "verification_method": "Import the module in Python and confirm no ImportError or ModuleNotFoundError is raised."
+    },
+    {
+      "finding_id": "diag-7e6bf23d7a52",
+      "rule_id": "DIAG-RUNTIME-002",
+      "category": "runtime_risk",
+      "severity": "high",
+      "evidence_status": "confirmed",
+      "file_path": "src/perf_and_dead.py",
+      "line_number": 31,
+      "end_line": null,
+      "title": "Literal division by zero in src/perf_and_dead.py",
+      "explanation": "Division or modulo by literal `0` will unconditionally raise `ZeroDivisionError` at runtime.",
+      "evidence": "L31:         return x / 0",
+      "reproduction": "Execute the code path reaching src/perf_and_dead.py:L31.",
+      "suggested_fix": "Replace the zero divisor with a valid non-zero value or guard against zero denominators.",
+      "verification_method": "Run unit test exercising this code path and verify no ZeroDivisionError occurs."
+    },
+    {
+      "finding_id": "diag-6d4fa7247dbc",
+      "rule_id": "DIAG-IMPORT-001",
+      "category": "broken_import",
+      "severity": "high",
+      "evidence_status": "confirmed",
+      "file_path": "tests/test_broken_import.py",
+      "line_number": 5,
+      "end_line": null,
+      "title": "Unresolved import `definitely_nonexistent_module_for_forge_validation` in tests/test_broken_import.py",
+      "explanation": "Module `definitely_nonexistent_module_for_forge_validation` is not part of Python stdlib, not found in the repository, not declared in dependency manifests, and not installed in the active Python environment.",
+      "evidence": "L5:     import definitely_nonexistent_module_for_forge_validation  # noqa: F401",
+      "reproduction": "python3 -c \"import definitely_nonexistent_module_for_forge_validation\"",
+      "suggested_fix": "Fix the misspelled module name or add `definitely_nonexistent_module_for_forge_validation` to `requirements.txt` / `pyproject.toml` and install it.",
+      "verification_method": "Install or correct `definitely_nonexistent_module_for_forge_validation` and confirm `python3 -c \"import definitely_nonexistent_module_for_forge_validation\"` succeeds."
+    },
+    {
+      "finding_id": "diag-3c2c31dc58ec",
+      "rule_id": "DIAG-DEP-001",
+      "category": "dependency",
+      "severity": "medium",
+      "evidence_status": "confirmed",
+      "file_path": "src/app.py",
+      "line_number": 8,
+      "end_line": null,
+      "title": "Undeclared third-party dependency `pydantic` imported in src/app.py",
+      "explanation": "`pydantic` is imported in source code and happens to be present in the current environment, but is missing from `requirements.txt` and `pyproject.toml`.",
+      "evidence": "L8: import pydantic  # installed in env, NOT declared in requirements.txt -> missing dependency!",
+      "reproduction": "Install the project in a fresh virtual environment from its manifests and import `src/app.py`.",
+      "suggested_fix": "Declare a pinned version of `pydantic` in `requirements.txt` or `pyproject.toml`.",
+      "verification_method": "Add the dependency to manifests and verify a clean venv installation imports cleanly."
+    },
+    {
+      "finding_id": "diag-fd465d1c4777",
+      "rule_id": "DIAG-ERR-001",
+      "category": "error_handling",
+      "severity": "medium",
+      "evidence_status": "confirmed",
+      "file_path": "src/app.py",
+      "line_number": 52,
+      "end_line": null,
+      "title": "Bare `except:` clause in src/app.py",
+      "explanation": "Bare `except:` catches `SystemExit`, `KeyboardInterrupt`, and hides unexpected programming errors.",
+      "evidence": "L51:         return int(raw)\nL52:     except:\nL53:         return -1",
+      "reproduction": "Inspect exception handler at src/app.py:L52.",
+      "suggested_fix": "Catch specific exception types (e.g., `except ValueError as exc:`) and log or handle explicitly.",
+      "verification_method": "Update exception handler and confirm tests and diagnostics pass."
+    },
+    {
+      "finding_id": "diag-677b1a9b3434",
+      "rule_id": "DIAG-DUP-001",
+      "category": "duplication",
+      "severity": "medium",
+      "evidence_status": "confirmed",
+      "file_path": "src/duplicated_a.py",
+      "line_number": 5,
+      "end_line": 21,
+      "title": "Duplicated code block (14 normalized lines across 2 locations)",
+      "explanation": "Identical logic block of 14 code lines is duplicated at: src/duplicated_a.py:L5-L21, src/duplicated_b.py:L5-L21. Code duplication increases bug propagation risk and maintenance overhead.",
+      "evidence": "    cleaned: list[dict] = []\n    for record in records:\n        raw_amount = float(record.get(\"amount\", 0.0))\n        tax_rate = float(record.get(\"tax_rate\", 0.08))\n        subtotal = round(raw_amount, 2)\n        tax_amount = round(subtotal * tax_rate, 2)\n        grand_total = round(subtotal + tax_amount, 2)\n        customer = str(record.get(\"customer\", \"unknown\")).strip().upper()\n        cleaned.",
+      "reproduction": "Compare lines across src/duplicated_a.py:L5-L21, src/duplicated_b.py:L5-L21.",
+      "suggested_fix": "Extract the shared logic into a single reusable helper function or module and import it from each call site.",
+      "verification_method": "Refactor duplicate blocks into a shared helper, re-run tests, and verify DIAG-DUP-001 clears."
+    },
+    {
+      "finding_id": "diag-bac6223ed5d9",
+      "rule_id": "DIAG-RUNTIME-001",
+      "category": "runtime_risk",
+      "severity": "medium",
+      "evidence_status": "confirmed",
+      "file_path": "src/perf_and_dead.py",
+      "line_number": 7,
+      "end_line": null,
+      "title": "Mutable default argument in `append_audit_entry()`",
+      "explanation": "Function `append_audit_entry` uses a mutable literal (`list`, `dict`, or `set`) as a default parameter. Python evaluates default values once at function definition time, causing state to leak across calls.",
+      "evidence": "L7: def append_audit_entry(entry: str, bucket: list[str] = []) -> list[str]:",
+      "reproduction": "Call `append_audit_entry()` twice while mutating the default parameter and observe shared state.",
+      "suggested_fix": "Use `None` as the default value and initialize the mutable container inside the function body.",
+      "verification_method": "Update default to `None` and add a unit test invoking the function repeatedly."
+    },
+    {
+      "finding_id": "diag-20a5debdc7cf",
+      "rule_id": "DIAG-DEAD-001",
+      "category": "dead_code",
+      "severity": "medium",
+      "evidence_status": "confirmed",
+      "file_path": "src/perf_and_dead.py",
+      "line_number": 14,
+      "end_line": null,
+      "title": "Unreachable code after `return` in src/perf_and_dead.py",
+      "explanation": "Statement at line 14 immediately follows a terminating `return` statement at line 13 and can never execute.",
+      "evidence": "L13:     return x * 2\nL14:     never_runs = x + 10\nL15:     return never_runs",
+      "reproduction": "Inspect control flow at src/perf_and_dead.py:L13-L14.",
+      "suggested_fix": "Remove the unreachable code or restructure the conditional control flow.",
+      "verification_method": "Re-run diagnostics and verify DIAG-DEAD-001 is resolved."
+    },
+    {
+      "finding_id": "diag-30e470e75477",
+      "rule_id": "DIAG-PERF-001",
+      "category": "performance",
+      "severity": "medium",
+      "evidence_status": "static_indicator",
+      "file_path": "src/perf_and_dead.py",
+      "line_number": 23,
+      "end_line": null,
+      "title": "Deeply nested loop (depth 3) in src/perf_and_dead.py",
+      "explanation": "Loop at line 23 is nested 3 levels deep, indicating potential O(n^3) or higher algorithmic complexity on large inputs.",
+      "evidence": "L22:             pattern = re.compile(r\"\\d+\")\nL23:             for c in matrix_c:\nL24:                 if pattern.match(str(a + b + c)):",
+      "reproduction": "Benchmark `src/perf_and_dead.py` around line 23 with progressively larger inputs.",
+      "suggested_fix": "Index inner collections with a `dict` or `set` to reduce lookup complexity to O(1).",
+      "verification_method": "Profile execution time before and after refactoring with representative dataset sizes."
+    },
+    {
+      "finding_id": "diag-6ebc9a82b945",
+      "rule_id": "DIAG-DEP-003",
+      "category": "dependency",
+      "severity": "low",
+      "evidence_status": "confirmed",
+      "file_path": "requirements.txt",
+      "line_number": 1,
+      "end_line": null,
+      "title": "Unpinned production dependency `flask` in requirements.txt",
+      "explanation": "`flask` in `requirements.txt` has no version pin, which undermines reproducible builds.",
+      "evidence": "requirements.txt: flask (unpinned)",
+      "reproduction": "Inspect `requirements.txt` for unpinned entry `flask`.",
+      "suggested_fix": "Pin `flask` to an explicit tested version (e.g., `flask==<version>`).",
+      "verification_method": "Verify `requirements.txt` pins `flask` with `==` and re-run diagnostics."
+    },
+    {
+      "finding_id": "diag-d5184ed6c9f3",
+      "rule_id": "DIAG-TESTCOV-001",
+      "category": "test_coverage",
+      "severity": "low",
+      "evidence_status": "static_indicator",
+      "file_path": "src/app.py",
+      "line_number": 1,
+      "end_line": null,
+      "title": "No direct test module detected for `src/app.py`",
+      "explanation": "Source module `src/app.py` defines 8 top-level symbol(s) (get_user_by_name, run_admin_diagnostic, evaluate_expression, load_untrusted_yaml, read_uploaded_file) but has no matching `test_app.py` and is not directly imported by any discovered test file.",
+      "evidence": "Defined symbols: get_user_by_name, run_admin_diagnostic, evaluate_expression, load_untrusted_yaml, read_uploaded_file, hash_user_password, parse_with_bare_except, validate_model_name",
+      "reproduction": "Search test files for imports referencing this module.",
+      "suggested_fix": "Create `tests/test_app.py` covering happy paths and edge cases for get_user_by_name, run_admin_diagnostic, evaluate_expression.",
+      "verification_method": "Run `pytest tests/test_app.py` and verify all new tests pass."
+    },
+    {
+      "finding_id": "diag-6c846bf3cafd",
+      "rule_id": "DIAG-DEAD-002",
+      "category": "dead_code",
+      "severity": "low",
+      "evidence_status": "static_indicator",
+      "file_path": "src/app.py",
+      "line_number": 9,
+      "end_line": null,
+      "title": "Unused import `nonexistent_phantom_library_xyz` in src/app.py",
+      "explanation": "Imported symbol `nonexistent_phantom_library_xyz` is not referenced in `src/app.py`.",
+      "evidence": "L9: import nonexistent_phantom_library_xyz  # broken import!",
+      "reproduction": "Inspect references to `nonexistent_phantom_library_xyz` in `src/app.py`.",
+      "suggested_fix": "Remove unused import `nonexistent_phantom_library_xyz` if it is not required for side effects.",
+      "verification_method": "Remove the import and run test suite to verify no NameError occurs."
+    },
+    {
+      "finding_id": "diag-d1b5cb3b7112",
+      "rule_id": "DIAG-DEAD-002",
+      "category": "dead_code",
+      "severity": "low",
+      "evidence_status": "static_indicator",
+      "file_path": "src/app.py",
+      "line_number": 10,
+      "end_line": null,
+      "title": "Unused imported symbol `missing_helper` in src/app.py",
+      "explanation": "Symbol `missing_helper` imported from `does_not_exist_local` is never referenced in `src/app.py`.",
+      "evidence": "L10: from .does_not_exist_local import missing_helper  # broken relative import!",
+      "reproduction": "Search `src/app.py` for usages of `missing_helper`.",
+      "suggested_fix": "Remove `missing_helper` from the import statement.",
+      "verification_method": "Remove unused symbol and run tests to verify clean execution."
+    },
+    {
+      "finding_id": "diag-dc62d959129e",
+      "rule_id": "DIAG-DEAD-003",
+      "category": "dead_code",
+      "severity": "low",
+      "evidence_status": "static_indicator",
+      "file_path": "src/app.py",
+      "line_number": 13,
+      "end_line": null,
+      "title": "Potentially unused function `get_user_by_name()` in src/app.py",
+      "explanation": "Top-level function `get_user_by_name` has no static call sites or references across inspected Python files. (Note: dynamic dispatch or external callers cannot be ruled out statically.)",
+      "evidence": "L13: def get_user_by_name(conn: sqlite3.Connection, username: str):",
+      "reproduction": "Search repository for references to `get_user_by_name`.",
+      "suggested_fix": "Remove `get_user_by_name` if obsolete, or add unit tests / document it if it is part of a public API.",
+      "verification_method": "Verify no external callers depend on it, remove or test, and re-run test suite."
+    },
+    {
+      "finding_id": "diag-155a4354fef6",
+      "rule_id": "DIAG-DEAD-003",
+      "category": "dead_code",
+      "severity": "low",
+      "evidence_status": "static_indicator",
+      "file_path": "src/app.py",
+      "line_number": 20,
+      "end_line": null,
+      "title": "Potentially unused function `run_admin_diagnostic()` in src/app.py",
+      "explanation": "Top-level function `run_admin_diagnostic` has no static call sites or references across inspected Python files. (Note: dynamic dispatch or external callers cannot be ruled out statically.)",
+      "evidence": "L20: def run_admin_diagnostic(user_cmd: str) -> str:",
+      "reproduction": "Search repository for references to `run_admin_diagnostic`.",
+      "suggested_fix": "Remove `run_admin_diagnostic` if obsolete, or add unit tests / document it if it is part of a public API.",
+      "verification_method": "Verify no external callers depend on it, remove or test, and re-run test suite."
+    },
+    {
+      "finding_id": "diag-211fa9f61cdd",
+      "rule_id": "DIAG-DEAD-003",
+      "category": "dead_code",
+      "severity": "low",
+      "evidence_status": "static_indicator",
+      "file_path": "src/app.py",
+      "line_number": 26,
+      "end_line": null,
+      "title": "Potentially unused function `evaluate_expression()` in src/app.py",
+      "explanation": "Top-level function `evaluate_expression` has no static call sites or references across inspected Python files. (Note: dynamic dispatch or external callers cannot be ruled out statically.)",
+      "evidence": "L26: def evaluate_expression(expr: str):",
+      "reproduction": "Search repository for references to `evaluate_expression`.",
+      "suggested_fix": "Remove `evaluate_expression` if obsolete, or add unit tests / document it if it is part of a public API.",
+      "verification_method": "Verify no external callers depend on it, remove or test, and re-run test suite."
+    },
+    {
+      "finding_id": "diag-0e994ce65526",
+      "rule_id": "DIAG-DEAD-003",
+      "category": "dead_code",
+      "severity": "low",
+      "evidence_status": "static_indicator",
+      "file_path": "src/app.py",
+      "line_number": 31,
+      "end_line": null,
+      "title": "Potentially unused function `load_untrusted_yaml()` in src/app.py",
+      "explanation": "Top-level function `load_untrusted_yaml` has no static call sites or references across inspected Python files. (Note: dynamic dispatch or external callers cannot be ruled out statically.)",
+      "evidence": "L31: def load_untrusted_yaml(raw_yaml: str):",
+      "reproduction": "Search repository for references to `load_untrusted_yaml`.",
+      "suggested_fix": "Remove `load_untrusted_yaml` if obsolete, or add unit tests / document it if it is part of a public API.",
+      "verification_method": "Verify no external callers depend on it, remove or test, and re-run test suite."
+    },
+    {
+      "finding_id": "diag-91bb61f6d59b",
+      "rule_id": "DIAG-DEAD-003",
+      "category": "dead_code",
+      "severity": "low",
+      "evidence_status": "static_indicator",
+      "file_path": "src/app.py",
+      "line_number": 36,
+      "end_line": null,
+      "title": "Potentially unused function `read_uploaded_file()` in src/app.py",
+      "explanation": "Top-level function `read_uploaded_file` has no static call sites or references across inspected Python files. (Note: dynamic dispatch or external callers cannot be ruled out statically.)",
+      "evidence": "L36: def read_uploaded_file(user_filename: str) -> str:",
+      "reproduction": "Search repository for references to `read_uploaded_file`.",
+      "suggested_fix": "Remove `read_uploaded_file` if obsolete, or add unit tests / document it if it is part of a public API.",
+      "verification_method": "Verify no external callers depend on it, remove or test, and re-run test suite."
+    },
+    {
+      "finding_id": "diag-845a73b2611a",
+      "rule_id": "DIAG-RUNTIME-003",
+      "category": "runtime_risk",
+      "severity": "low",
+      "evidence_status": "static_indicator",
+      "file_path": "src/app.py",
+      "line_number": 38,
+      "end_line": null,
+      "title": "`open()` called outside a `with` context manager in src/app.py",
+      "explanation": "Opening file handles without `with` risks leaking file descriptors if an exception occurs before `.close()`.",
+      "evidence": "L38:     f = open(os.path.join(\"/var/data/uploads\", user_filename), \"r\", encoding=\"utf-8\")",
+      "reproduction": "Inspect file handle usage at src/app.py:L38.",
+      "suggested_fix": "Wrap `open(...)` in a `with open(...) as handle:` block.",
+      "verification_method": "Confirm file handle uses context manager and passes tests under `python -W default`."
+    },
+    {
+      "finding_id": "diag-2324ba35644c",
+      "rule_id": "DIAG-DEAD-003",
+      "category": "dead_code",
+      "severity": "low",
+      "evidence_status": "static_indicator",
+      "file_path": "src/app.py",
+      "line_number": 44,
+      "end_line": null,
+      "title": "Potentially unused function `hash_user_password()` in src/app.py",
+      "explanation": "Top-level function `hash_user_password` has no static call sites or references across inspected Python files. (Note: dynamic dispatch or external callers cannot be ruled out statically.)",
+      "evidence": "L44: def hash_user_password(password: str) -> str:",
+      "reproduction": "Search repository for references to `hash_user_password`.",
+      "suggested_fix": "Remove `hash_user_password` if obsolete, or add unit tests / document it if it is part of a public API.",
+      "verification_method": "Verify no external callers depend on it, remove or test, and re-run test suite."
+    },
+    {
+      "finding_id": "diag-a00b8d7a14e7",
+      "rule_id": "DIAG-DEAD-003",
+      "category": "dead_code",
+      "severity": "low",
+      "evidence_status": "static_indicator",
+      "file_path": "src/app.py",
+      "line_number": 49,
+      "end_line": null,
+      "title": "Potentially unused function `parse_with_bare_except()` in src/app.py",
+      "explanation": "Top-level function `parse_with_bare_except` has no static call sites or references across inspected Python files. (Note: dynamic dispatch or external callers cannot be ruled out statically.)",
+      "evidence": "L49: def parse_with_bare_except(raw: str) -> int:",
+      "reproduction": "Search repository for references to `parse_with_bare_except`.",
+      "suggested_fix": "Remove `parse_with_bare_except` if obsolete, or add unit tests / document it if it is part of a public API.",
+      "verification_method": "Verify no external callers depend on it, remove or test, and re-run test suite."
+    },
+    {
+      "finding_id": "diag-34ab9e3824ce",
+      "rule_id": "DIAG-DEAD-003",
+      "category": "dead_code",
+      "severity": "low",
+      "evidence_status": "static_indicator",
+      "file_path": "src/app.py",
+      "line_number": 56,
+      "end_line": null,
+      "title": "Potentially unused function `validate_model_name()` in src/app.py",
+      "explanation": "Top-level function `validate_model_name` has no static call sites or references across inspected Python files. (Note: dynamic dispatch or external callers cannot be ruled out statically.)",
+      "evidence": "L56: def validate_model_name() -> str:",
+      "reproduction": "Search repository for references to `validate_model_name`.",
+      "suggested_fix": "Remove `validate_model_name` if obsolete, or add unit tests / document it if it is part of a public API.",
+      "verification_method": "Verify no external callers depend on it, remove or test, and re-run test suite."
+    },
+    {
+      "finding_id": "diag-808f36d62535",
+      "rule_id": "DIAG-DEAD-003",
+      "category": "dead_code",
+      "severity": "low",
+      "evidence_status": "static_indicator",
+      "file_path": "src/calculator.py",
+      "line_number": 22,
+      "end_line": null,
+      "title": "Potentially unused function `untested_power()` in src/calculator.py",
+      "explanation": "Top-level function `untested_power` has no static call sites or references across inspected Python files. (Note: dynamic dispatch or external callers cannot be ruled out statically.)",
+      "evidence": "L22: def untested_power(base: float, exp: int) -> float:",
+      "reproduction": "Search repository for references to `untested_power`.",
+      "suggested_fix": "Remove `untested_power` if obsolete, or add unit tests / document it if it is part of a public API.",
+      "verification_method": "Verify no external callers depend on it, remove or test, and re-run test suite."
+    },
+    {
+      "finding_id": "diag-da1e66483f36",
+      "rule_id": "DIAG-TESTCOV-001",
+      "category": "test_coverage",
+      "severity": "low",
+      "evidence_status": "static_indicator",
+      "file_path": "src/duplicated_a.py",
+      "line_number": 1,
+      "end_line": null,
+      "title": "No direct test module detected for `src/duplicated_a.py`",
+      "explanation": "Source module `src/duplicated_a.py` defines 1 top-level symbol(s) (normalize_invoice_records_a) but has no matching `test_duplicated_a.py` and is not directly imported by any discovered test file.",
+      "evidence": "Defined symbols: normalize_invoice_records_a",
+      "reproduction": "Search test files for imports referencing this module.",
+      "suggested_fix": "Create `tests/test_duplicated_a.py` covering happy paths and edge cases for normalize_invoice_records_a.",
+      "verification_method": "Run `pytest tests/test_duplicated_a.py` and verify all new tests pass."
+    },
+    {
+      "finding_id": "diag-17da4af1891e",
+      "rule_id": "DIAG-DEAD-003",
+      "category": "dead_code",
+      "severity": "low",
+      "evidence_status": "static_indicator",
+      "file_path": "src/duplicated_a.py",
+      "line_number": 4,
+      "end_line": null,
+      "title": "Potentially unused function `normalize_invoice_records_a()` in src/duplicated_a.py",
+      "explanation": "Top-level function `normalize_invoice_records_a` has no static call sites or references across inspected Python files. (Note: dynamic dispatch or external callers cannot be ruled out statically.)",
+      "evidence": "L4: def normalize_invoice_records_a(records: list[dict]) -> list[dict]:",
+      "reproduction": "Search repository for references to `normalize_invoice_records_a`.",
+      "suggested_fix": "Remove `normalize_invoice_records_a` if obsolete, or add unit tests / document it if it is part of a public API.",
+      "verification_method": "Verify no external callers depend on it, remove or test, and re-run test suite."
+    },
+    {
+      "finding_id": "diag-852fa22fbe62",
+      "rule_id": "DIAG-TESTCOV-001",
+      "category": "test_coverage",
+      "severity": "low",
+      "evidence_status": "static_indicator",
+      "file_path": "src/duplicated_b.py",
+      "line_number": 1,
+      "end_line": null,
+      "title": "No direct test module detected for `src/duplicated_b.py`",
+      "explanation": "Source module `src/duplicated_b.py` defines 1 top-level symbol(s) (normalize_invoice_records_b) but has no matching `test_duplicated_b.py` and is not directly imported by any discovered test file.",
+      "evidence": "Defined symbols: normalize_invoice_records_b",
+      "reproduction": "Search test files for imports referencing this module.",
+      "suggested_fix": "Create `tests/test_duplicated_b.py` covering happy paths and edge cases for normalize_invoice_records_b.",
+      "verification_method": "Run `pytest tests/test_duplicated_b.py` and verify all new tests pass."
+    },
+    {
+      "finding_id": "diag-cd47ccf0b7af",
+      "rule_id": "DIAG-DEAD-003",
+      "category": "dead_code",
+      "severity": "low",
+      "evidence_status": "static_indicator",
+      "file_path": "src/duplicated_b.py",
+      "line_number": 4,
+      "end_line": null,
+      "title": "Potentially unused function `normalize_invoice_records_b()` in src/duplicated_b.py",
+      "explanation": "Top-level function `normalize_invoice_records_b` has no static call sites or references across inspected Python files. (Note: dynamic dispatch or external callers cannot be ruled out statically.)",
+      "evidence": "L4: def normalize_invoice_records_b(records: list[dict]) -> list[dict]:",
+      "reproduction": "Search repository for references to `normalize_invoice_records_b`.",
+      "suggested_fix": "Remove `normalize_invoice_records_b` if obsolete, or add unit tests / document it if it is part of a public API.",
+      "verification_method": "Verify no external callers depend on it, remove or test, and re-run test suite."
+    },
+    {
+      "finding_id": "diag-16f7ba18f0cd",
+      "rule_id": "DIAG-TESTCOV-001",
+      "category": "test_coverage",
+      "severity": "low",
+      "evidence_status": "static_indicator",
+      "file_path": "src/perf_and_dead.py",
+      "line_number": 1,
+      "end_line": null,
+      "title": "No direct test module detected for `src/perf_and_dead.py`",
+      "explanation": "Source module `src/perf_and_dead.py` defines 4 top-level symbol(s) (append_audit_entry, unreachable_example, triple_nested_search, orphan_helper_never_called) but has no matching `test_perf_and_dead.py` and is not directly imported by any discovered test file.",
+      "evidence": "Defined symbols: append_audit_entry, unreachable_example, triple_nested_search, orphan_helper_never_called",
+      "reproduction": "Search test files for imports referencing this module.",
+      "suggested_fix": "Create `tests/test_perf_and_dead.py` covering happy paths and edge cases for append_audit_entry, unreachable_example, triple_nested_search.",
+      "verification_method": "Run `pytest tests/test_perf_and_dead.py` and verify all new tests pass."
+    },
+    {
+      "finding_id": "diag-dc0bbb0d3a7c",
+      "rule_id": "DIAG-DEAD-002",
+      "category": "dead_code",
+      "severity": "low",
+      "evidence_status": "static_indicator",
+      "file_path": "src/perf_and_dead.py",
+      "line_number": 3,
+      "end_line": null,
+      "title": "Unused import `json` in src/perf_and_dead.py",
+      "explanation": "Imported symbol `json` is not referenced in `src/perf_and_dead.py`.",
+      "evidence": "L3: import json  # deliberately unused import",
+      "reproduction": "Inspect references to `json` in `src/perf_and_dead.py`.",
+      "suggested_fix": "Remove unused import `json` if it is not required for side effects.",
+      "verification_method": "Remove the import and run test suite to verify no NameError occurs."
+    },
+    {
+      "finding_id": "diag-6da4261b5066",
+      "rule_id": "DIAG-DEAD-003",
+      "category": "dead_code",
+      "severity": "low",
+      "evidence_status": "static_indicator",
+      "file_path": "src/perf_and_dead.py",
+      "line_number": 7,
+      "end_line": null,
+      "title": "Potentially unused function `append_audit_entry()` in src/perf_and_dead.py",
+      "explanation": "Top-level function `append_audit_entry` has no static call sites or references across inspected Python files. (Note: dynamic dispatch or external callers cannot be ruled out statically.)",
+      "evidence": "L7: def append_audit_entry(entry: str, bucket: list[str] = []) -> list[str]:",
+      "reproduction": "Search repository for references to `append_audit_entry`.",
+      "suggested_fix": "Remove `append_audit_entry` if obsolete, or add unit tests / document it if it is part of a public API.",
+      "verification_method": "Verify no external callers depend on it, remove or test, and re-run test suite."
+    },
+    {
+      "finding_id": "diag-b0c58b4537b8",
+      "rule_id": "DIAG-DEAD-003",
+      "category": "dead_code",
+      "severity": "low",
+      "evidence_status": "static_indicator",
+      "file_path": "src/perf_and_dead.py",
+      "line_number": 12,
+      "end_line": null,
+      "title": "Potentially unused function `unreachable_example()` in src/perf_and_dead.py",
+      "explanation": "Top-level function `unreachable_example` has no static call sites or references across inspected Python files. (Note: dynamic dispatch or external callers cannot be ruled out statically.)",
+      "evidence": "L12: def unreachable_example(x: int) -> int:",
+      "reproduction": "Search repository for references to `unreachable_example`.",
+      "suggested_fix": "Remove `unreachable_example` if obsolete, or add unit tests / document it if it is part of a public API.",
+      "verification_method": "Verify no external callers depend on it, remove or test, and re-run test suite."
+    },
+    {
+      "finding_id": "diag-eb1b9094b168",
+      "rule_id": "DIAG-DEAD-003",
+      "category": "dead_code",
+      "severity": "low",
+      "evidence_status": "static_indicator",
+      "file_path": "src/perf_and_dead.py",
+      "line_number": 18,
+      "end_line": null,
+      "title": "Potentially unused function `triple_nested_search()` in src/perf_and_dead.py",
+      "explanation": "Top-level function `triple_nested_search` has no static call sites or references across inspected Python files. (Note: dynamic dispatch or external callers cannot be ruled out statically.)",
+      "evidence": "L18: def triple_nested_search(matrix_a: list[int], matrix_b: list[int], matrix_c: list[int]) -> str:",
+      "reproduction": "Search repository for references to `triple_nested_search`.",
+      "suggested_fix": "Remove `triple_nested_search` if obsolete, or add unit tests / document it if it is part of a public API.",
+      "verification_method": "Verify no external callers depend on it, remove or test, and re-run test suite."
+    },
+    {
+      "finding_id": "diag-a3d76d87597f",
+      "rule_id": "DIAG-PERF-002",
+      "category": "performance",
+      "severity": "low",
+      "evidence_status": "static_indicator",
+      "file_path": "src/perf_and_dead.py",
+      "line_number": 22,
+      "end_line": null,
+      "title": "`re.compile()` invoked inside a loop in src/perf_and_dead.py",
+      "explanation": "Compiling regular expressions repeatedly inside a loop wastes CPU cycles.",
+      "evidence": "L22:             pattern = re.compile(r\"\\d+\")",
+      "reproduction": "Inspect loop containing `re.compile` at src/perf_and_dead.py:L22.",
+      "suggested_fix": "Hoist `re.compile(...)` to module level or outside the loop.",
+      "verification_method": "Confirm pattern is compiled once outside the loop and tests pass."
+    },
+    {
+      "finding_id": "diag-eab7dd49aeff",
+      "rule_id": "DIAG-PERF-003",
+      "category": "performance",
+      "severity": "low",
+      "evidence_status": "static_indicator",
+      "file_path": "src/perf_and_dead.py",
+      "line_number": 25,
+      "end_line": null,
+      "title": "String concatenation (`+=`) inside loop in src/perf_and_dead.py",
+      "explanation": "Repeated string concatenation inside a loop allocates intermediate string objects on every iteration.",
+      "evidence": "L25:                     report += f\"{a}-{b}-{c},\"",
+      "reproduction": "Inspect loop string accumulation at src/perf_and_dead.py:L25.",
+      "suggested_fix": "Accumulate fragments in a `list` and combine them once with `''.join(parts)`.",
+      "verification_method": "Refactor to `list.append` + `join` and verify identical output via tests."
+    },
+    {
+      "finding_id": "diag-89254875828e",
+      "rule_id": "DIAG-DEAD-003",
+      "category": "dead_code",
+      "severity": "low",
+      "evidence_status": "static_indicator",
+      "file_path": "src/perf_and_dead.py",
+      "line_number": 29,
+      "end_line": null,
+      "title": "Potentially unused function `orphan_helper_never_called()` in src/perf_and_dead.py",
+      "explanation": "Top-level function `orphan_helper_never_called` has no static call sites or references across inspected Python files. (Note: dynamic dispatch or external callers cannot be ruled out statically.)",
+      "evidence": "L29: def orphan_helper_never_called(flag_a: bool, flag_b: bool, x: int) -> int:",
+      "reproduction": "Search repository for references to `orphan_helper_never_called`.",
+      "suggested_fix": "Remove `orphan_helper_never_called` if obsolete, or add unit tests / document it if it is part of a public API.",
+      "verification_method": "Verify no external callers depend on it, remove or test, and re-run test suite."
+    },
+    {
+      "finding_id": "diag-18b3eafde785",
+      "rule_id": "DIAG-DEAD-002",
+      "category": "dead_code",
+      "severity": "low",
+      "evidence_status": "static_indicator",
+      "file_path": "tests/test_broken_import.py",
+      "line_number": 5,
+      "end_line": null,
+      "title": "Unused import `definitely_nonexistent_module_for_forge_validation` in tests/test_broken_import.py",
+      "explanation": "Imported symbol `definitely_nonexistent_module_for_forge_validation` is not referenced in `tests/test_broken_import.py`.",
+      "evidence": "L5:     import definitely_nonexistent_module_for_forge_validation  # noqa: F401",
+      "reproduction": "Inspect references to `definitely_nonexistent_module_for_forge_validation` in `tests/test_broken_import.py`.",
+      "suggested_fix": "Remove unused import `definitely_nonexistent_module_for_forge_validation` if it is not required for side effects.",
+      "verification_method": "Remove the import and run test suite to verify no NameError occurs."
+    }
+  ],
+  "security_findings": [
+    {
+      "finding_id": "sec-26f10af5a5f7",
+      "rule_id": "SEC-KEY-001",
+      "category": "exposed_api_key",
+      "severity": "critical",
+      "classification": "static_indicator",
+      "cwe": "CWE-798",
+      "owasp": "A02:2021 Cryptographic Failures",
+      "file_path": "config/app_settings.py",
+      "line_number": 5,
+      "title": "Potential exposed AWS Access Key ID in config/app_settings.py",
+      "explanation": "Line 5 matches the token format of a AWS Access Key ID. Hardcoded keys in source control can be compromised if the repository is shared.",
+      "evidence": "L5: matched AWS Access Key ID (AKIA***REDACTED***LE)",
+      "reproduction": "Inspect config/app_settings.py:L5.",
+      "suggested_fix": "Revoke/rotate the key if live, remove it from source code, and load secrets via environment variables or a secret manager.",
+      "verification_method": "Confirm literal secret is removed and re-run PROJECT FORGE security scan."
+    },
+    {
+      "finding_id": "sec-f2e65cf4a8ca",
+      "rule_id": "SEC-DEP-001",
+      "category": "vulnerable_dependency",
+      "severity": "critical",
+      "classification": "advisory_match",
+      "cwe": "CWE-1395",
+      "owasp": "A06:2021 Vulnerable and Outdated Components",
+      "file_path": "requirements.txt",
+      "line_number": 1,
+      "title": "Known vulnerable dependency version: `PyYAML==5.3.1` (CVE-2020-14343)",
+      "explanation": "PyYAML < 5.4 allows arbitrary code execution via FullLoader/yaml.load on untrusted YAML. Installed/declared version `5.3.1` is below fixed version `5.4`.",
+      "evidence": "requirements.txt: PyYAML ==5.3.1 (Advisory: CVE-2020-14343)",
+      "reproduction": "Inspect `requirements.txt` for `PyYAML` and compare against CVE-2020-14343.",
+      "suggested_fix": "Upgrade `PyYAML` to version `>=5.4` in `requirements.txt` and re-run tests.",
+      "verification_method": "Verify `PyYAML` version is `>=5.4` and re-run security inspection."
+    },
+    {
+      "finding_id": "sec-be35cc59fc6c",
+      "rule_id": "SEC-INJ-001",
+      "category": "injection_risk",
+      "severity": "critical",
+      "classification": "static_indicator",
+      "cwe": "CWE-89",
+      "owasp": "A03:2021 Injection",
+      "file_path": "src/app.py",
+      "line_number": 16,
+      "title": "Potential SQL injection via string-interpolated query in src/app.py",
+      "explanation": "Database `.execute()` is called with a dynamically formatted SQL string (f-string, `%`, `.format`, or `+`). Unsanitized parameters can alter query structure.",
+      "evidence": "L16: cursor.execute(f\"SELECT id, username FROM users WHERE username = '{username}'\")",
+      "reproduction": "Inspect SQL construction at src/app.py:L16 and test with input containing `' OR '1'='1`.",
+      "suggested_fix": "Use parameterized queries (`cursor.execute('SELECT ... WHERE id = ?', (user_id,))`).",
+      "verification_method": "Verify parameterized placeholders are used and add a SQL injection regression test."
+    },
+    {
+      "finding_id": "sec-f3e3a297d182",
+      "rule_id": "SEC-INJ-002",
+      "category": "injection_risk",
+      "severity": "critical",
+      "classification": "static_indicator",
+      "cwe": "CWE-95",
+      "owasp": "A03:2021 Injection",
+      "file_path": "src/app.py",
+      "line_number": 28,
+      "title": "Dynamic code execution via `eval()` in src/app.py",
+      "explanation": "Calling `eval()` executes arbitrary Python code and leads to remote code execution if reachable by untrusted input.",
+      "evidence": "L28: return eval(expr)",
+      "reproduction": "Trace input reaching `eval()` at src/app.py:L28.",
+      "suggested_fix": "Replace `eval()` with `ast.literal_eval()` for data literals or use an explicit safe parser/dispatch table.",
+      "verification_method": "Confirm dynamic `eval`/`exec` is eliminated and run unit tests."
+    },
+    {
+      "finding_id": "sec-79fcd3a8777a",
+      "rule_id": "SEC-CRED-001",
+      "category": "hardcoded_credentials",
+      "severity": "high",
+      "classification": "static_indicator",
+      "cwe": "CWE-798",
+      "owasp": "A07:2021 Identification and Authentication Failures",
+      "file_path": "config/app_settings.py",
+      "line_number": 4,
+      "title": "Hardcoded credential indicator for `DB_PASSWORD` in config/app_settings.py",
+      "explanation": "Variable `DB_PASSWORD` is assigned a literal string value in source/configuration code. Verify whether this is a real credential or test fixture.",
+      "evidence": "L4: DB_PASSWORD = \"fixt***REDACTED***9!\"",
+      "reproduction": "Inspect config/app_settings.py:L4.",
+      "suggested_fix": "Load `DB_PASSWORD` from environment variables (`os.environ.get(...)`) or a local untracked `.env` file.",
+      "verification_method": "Confirm credential is externalized and verify app starts with env var configuration."
+    },
+    {
+      "finding_id": "sec-238907ac9a6b",
+      "rule_id": "SEC-SUBPROC-001",
+      "category": "insecure_subprocess",
+      "severity": "high",
+      "classification": "static_indicator",
+      "cwe": "CWE-78",
+      "owasp": "A03:2021 Injection",
+      "file_path": "src/app.py",
+      "line_number": 22,
+      "title": "Subprocess invoked with `shell=True` via `subprocess.check_output`",
+      "explanation": "`subprocess.check_output(..., shell=True)` invokes a system shell, creating OS command injection risk if any command argument incorporates external or untrusted data.",
+      "evidence": "L22: out = subprocess.check_output(f\"echo {user_cmd}\", shell=True, text=True)",
+      "reproduction": "Inspect `subprocess.check_output` arguments at src/app.py:L22.",
+      "suggested_fix": "Pass the command as an argument list (`['cmd', arg1]`) with `shell=False`.",
+      "verification_method": "Confirm `shell=True` is removed and test command execution with special characters."
+    },
+    {
+      "finding_id": "sec-1b8846061e62",
+      "rule_id": "SEC-INJ-003",
+      "category": "injection_risk",
+      "severity": "high",
+      "classification": "static_indicator",
+      "cwe": "CWE-502",
+      "owasp": "A08:2021 Software and Data Integrity Failures",
+      "file_path": "src/app.py",
+      "line_number": 33,
+      "title": "Unsafe `yaml.load()` without `SafeLoader` in src/app.py",
+      "explanation": "Calling `yaml.load()` without `SafeLoader` permits arbitrary Python object instantiation.",
+      "evidence": "L33: return yaml.load(raw_yaml)",
+      "reproduction": "Inspect `yaml.load()` call at src/app.py:L33.",
+      "suggested_fix": "Replace `yaml.load(...)` with `yaml.safe_load(...)`.",
+      "verification_method": "Verify `yaml.safe_load()` is used and test YAML loading."
+    },
+    {
+      "finding_id": "sec-5175a7dc8580",
+      "rule_id": "SEC-FILE-003",
+      "category": "unsafe_file_operation",
+      "severity": "high",
+      "classification": "static_indicator",
+      "cwe": "CWE-22",
+      "owasp": "A01:2021 Broken Access Control",
+      "file_path": "src/app.py",
+      "line_number": 38,
+      "title": "Potential path traversal in dynamic `open()` call in src/app.py",
+      "explanation": "File path passed to `open()` combines a base path with a variable that may originate from external input without visible `.resolve()` / `is_relative_to()` containment enforcement.",
+      "evidence": "L38: f = open(os.path.join(\"/var/data/uploads\", user_filename), \"r\", encoding=\"utf-8\")",
+      "reproduction": "Test `src/app.py` at line 38 with a filename containing `../../etc/passwd`.",
+      "suggested_fix": "Resolve the final path with `Path(base, name).resolve()` and enforce `resolved.is_relative_to(base.resolve())`.",
+      "verification_method": "Add a unit test confirming `../` paths are rejected with a 400/ValueError."
+    },
+    {
+      "finding_id": "sec-a6dbe0d5bb6c",
+      "rule_id": "SEC-AUTH-001",
+      "category": "weak_authentication",
+      "severity": "high",
+      "classification": "static_indicator",
+      "cwe": "CWE-328",
+      "owasp": "A02:2021 Cryptographic Failures",
+      "file_path": "src/app.py",
+      "line_number": 46,
+      "title": "Weak hash algorithm `hashlib.md5()` used in src/app.py",
+      "explanation": "`hashlib.md5()` is cryptographically broken and unsuitable for password hashing or security digests.",
+      "evidence": "L46: return hashlib.md5(password.encode(\"utf-8\")).hexdigest()",
+      "reproduction": "Inspect hash usage at src/app.py:L46.",
+      "suggested_fix": "Use `argon2`, `bcrypt`, or `hashlib.scrypt` / `pbkdf2_hmac` for passwords, or `hashlib.sha256` for integrity digests.",
+      "verification_method": "Confirm strong password hashing / SHA-256 is in place and auth tests pass."
+    },
+    {
+      "finding_id": "sec-f76bb96be2ea",
+      "rule_id": "SEC-CFG-001",
+      "category": "unsafe_configuration",
+      "severity": "medium",
+      "classification": "verified_configuration_defect",
+      "cwe": "CWE-489",
+      "owasp": "A05:2021 Security Misconfiguration",
+      "file_path": "config/app_settings.py",
+      "line_number": 3,
+      "title": "Debug mode enabled unconditionally (`DEBUG = True`) in config/app_settings.py",
+      "explanation": "Enabling debug mode unconditionally can expose stack traces, internal variables, and interactive debuggers in production.",
+      "evidence": "L3: DEBUG = True",
+      "reproduction": "Inspect config/app_settings.py:L3.",
+      "suggested_fix": "Default `DEBUG` to `False` and toggle it only via an explicit environment variable.",
+      "verification_method": "Confirm `DEBUG` evaluates to `False` when no dev environment variable is set."
+    },
+    {
+      "finding_id": "sec-307a7531fdee",
+      "rule_id": "SEC-WEB-001",
+      "category": "web_security",
+      "severity": "medium",
+      "classification": "static_indicator",
+      "cwe": "CWE-942",
+      "owasp": "A05:2021 Security Misconfiguration",
+      "file_path": "config/app_settings.py",
+      "line_number": 7,
+      "title": "Permissive wildcard CORS policy (`*`) in config/app_settings.py",
+      "explanation": "Allowing all origins (`*`) can permit unintended cross-origin access if sensitive endpoints or credentials are exposed.",
+      "evidence": "L7: \"allow_origins\": [\"*\"],",
+      "reproduction": "Inspect CORS middleware configuration at config/app_settings.py:L7.",
+      "suggested_fix": "Restrict `allow_origins` to explicitly trusted origin URLs.",
+      "verification_method": "Send a cross-origin request with an untrusted `Origin` header and confirm it is rejected."
+    },
+    {
+      "finding_id": "sec-defc42803a9f",
+      "rule_id": "SEC-DEP-001",
+      "category": "vulnerable_dependency",
+      "severity": "medium",
+      "classification": "advisory_match",
+      "cwe": "CWE-1395",
+      "owasp": "A06:2021 Vulnerable and Outdated Components",
+      "file_path": "requirements.txt",
+      "line_number": 1,
+      "title": "Known vulnerable dependency version: `requests==2.28.0` (CVE-2023-32681)",
+      "explanation": "Requests < 2.31.0 may leak Proxy-Authorization headers to destination servers on redirects. Installed/declared version `2.28.0` is below fixed version `2.31.0`.",
+      "evidence": "requirements.txt: requests ==2.28.0 (Advisory: CVE-2023-32681)",
+      "reproduction": "Inspect `requirements.txt` for `requests` and compare against CVE-2023-32681.",
+      "suggested_fix": "Upgrade `requests` to version `>=2.31.0` in `requirements.txt` and re-run tests.",
+      "verification_method": "Verify `requests` version is `>=2.31.0` and re-run security inspection."
+    }
+  ],
+  "security_disclaimer": "PROJECT FORGE performs static security inspection and local dependency advisory matching. It is NOT a complete penetration test and cannot guarantee the absence of vulnerabilities. All findings are labeled as static indicators, configuration defects, or advisory matches and require engineering verification.",
+  "test_result": {
+    "discovered_frameworks": [
+      "pytest"
+    ],
+    "discovered_test_files": [
+      "tests/test_broken_import.py",
+      "tests/test_calculator.py"
+    ],
+    "discovered_test_count": 6,
+    "execution_permitted": true,
+    "executed": true,
+    "execution_warning": "WARNING: Executing a repository's test suite runs arbitrary code from that repository. Tests are executed in a controlled subprocess with a timeout, but you must explicitly confirm that you trust this repository before PROJECT FORGE will run its tests.",
+    "framework_used": "pytest",
+    "command": [
+      "/home/antigravity/project-forge/.venv/bin/python3",
+      "-m",
+      "pytest",
+      "--rootdir=/home/antigravity/project-forge/validation_fixture",
+      "--junitxml=/tmp/forge_pytest_k37eix5b/junit.xml",
+      "-v",
+      "--tb=short",
+      "-o",
+      "addopts=",
+      "--continue-on-collection-errors",
+      "-c",
+      "/tmp/forge_pytest_k37eix5b/empty_pytest.ini",
+      "tests/test_broken_import.py",
+      "tests/test_calculator.py"
+    ],
+    "return_code": 1,
+    "timed_out": false,
+    "timeout_seconds": 120,
+    "duration_ms": 499.52,
+    "total_run": 6,
+    "passed": 3,
+    "failed": 3,
+    "errors": 0,
+    "skipped": 0,
+    "test_cases": [
+      {
+        "node_id": "tests/test_broken_import.py::test_broken_import_failure",
+        "name": "test_broken_import_failure",
+        "file_path": "tests/test_broken_import.py",
+        "status": "failed",
+        "duration_ms": 1.0,
+        "failure_category": "import_error",
+        "message": "ModuleNotFoundError: No module named 'definitely_nonexistent_module_for_forge_validation'",
+        "traceback": "tests/test_broken_import.py:5: in test_broken_import_failure\n    import definitely_nonexistent_module_for_forge_validation  # noqa: F401\nE   ModuleNotFoundError: No module named 'definitely_nonexistent_module_for_forge_validation'"
+      },
+      {
+        "node_id": "tests/test_calculator.py::test_add_passing",
+        "name": "test_add_passing",
+        "file_path": "tests/test_calculator.py",
+        "status": "passed",
+        "duration_ms": 1.0,
+        "failure_category": null,
+        "message": "",
+        "traceback": ""
+      },
+      {
+        "node_id": "tests/test_calculator.py::test_multiply_passing",
+        "name": "test_multiply_passing",
+        "file_path": "tests/test_calculator.py",
+        "status": "passed",
+        "duration_ms": 0.0,
+        "failure_category": null,
+        "message": "",
+        "traceback": ""
+      },
+      {
+        "node_id": "tests/test_calculator.py::test_divide_by_zero_raises_passing",
+        "name": "test_divide_by_zero_raises_passing",
+        "file_path": "tests/test_calculator.py",
+        "status": "passed",
+        "duration_ms": 1.0,
+        "failure_category": null,
+        "message": "",
+        "traceback": ""
+      },
+      {
+        "node_id": "tests/test_calculator.py::test_subtract_deliberate_assertion_failure",
+        "name": "test_subtract_deliberate_assertion_failure",
+        "file_path": "tests/test_calculator.py",
+        "status": "failed",
+        "duration_ms": 1.0,
+        "failure_category": "assertion_failure",
+        "message": "assert 6 == 999\n +  where 6 = subtract(10, 4)",
+        "traceback": "tests/test_calculator.py:23: in test_subtract_deliberate_assertion_failure\n    assert subtract(10, 4) == 999\nE   assert 6 == 999\nE    +  where 6 = subtract(10, 4)"
+      },
+      {
+        "node_id": "tests/test_calculator.py::test_runtime_type_error_deliberate_failure",
+        "name": "test_runtime_type_error_deliberate_failure",
+        "file_path": "tests/test_calculator.py",
+        "status": "failed",
+        "duration_ms": 1.0,
+        "failure_category": "type_or_value_error",
+        "message": "TypeError: can only concatenate str (not \"int\") to str",
+        "traceback": "tests/test_calculator.py:28: in test_runtime_type_error_deliberate_failure\n    assert add(\"not-a-number\", 5) == 5  # type: ignore[arg-type]\nsrc/calculator.py:5: in add\n    return a + b\nE   TypeError: can only concatenate str (not \"int\") to str"
+      }
+    ],
+    "failure_categories": {
+      "import_error": 1,
+      "assertion_failure": 1,
+      "type_or_value_error": 1
+    },
+    "missing_test_recommendations": [
+      {
+        "source_file": "src/app.py",
+        "reason": "Module defines 8 public symbol(s) with no matching test file or test import.",
+        "suggested_test_file": "tests/test_app.py",
+        "untested_symbols": [
+          "get_user_by_name",
+          "run_admin_diagnostic",
+          "evaluate_expression",
+          "load_untrusted_yaml",
+          "read_uploaded_file",
+          "hash_user_password",
+          "parse_with_bare_except",
+          "validate_model_name"
+        ]
+      },
+      {
+        "source_file": "src/broken_syntax.py",
+        "reason": "File currently has a SyntaxError; fix syntax first, then add unit tests.",
+        "suggested_test_file": "tests/test_broken_syntax.py",
+        "untested_symbols": []
+      },
+      {
+        "source_file": "src/calculator.py",
+        "reason": "1 public symbol(s) in `src/calculator.py` are not referenced by existing tests.",
+        "suggested_test_file": "tests/test_calculator.py",
+        "untested_symbols": [
+          "untested_power"
+        ]
+      },
+      {
+        "source_file": "src/duplicated_a.py",
+        "reason": "Module defines 1 public symbol(s) with no matching test file or test import.",
+        "suggested_test_file": "tests/test_duplicated_a.py",
+        "untested_symbols": [
+          "normalize_invoice_records_a"
+        ]
+      },
+      {
+        "source_file": "src/duplicated_b.py",
+        "reason": "Module defines 1 public symbol(s) with no matching test file or test import.",
+        "suggested_test_file": "tests/test_duplicated_b.py",
+        "untested_symbols": [
+          "normalize_invoice_records_b"
+        ]
+      },
+      {
+        "source_file": "src/perf_and_dead.py",
+        "reason": "Module defines 4 public symbol(s) with no matching test file or test import.",
+        "suggested_test_file": "tests/test_perf_and_dead.py",
+        "untested_symbols": [
+          "append_audit_entry",
+          "unreachable_example",
+          "triple_nested_search",
+          "orphan_helper_never_called"
+        ]
+      }
+    ],
+    "stdout": "============================= test session starts ==============================\nplatform linux -- Python 3.12.16, pytest-8.3.4, pluggy-1.7.0 -- /home/antigravity/project-forge/.venv/bin/python3\ncachedir: .pytest_cache\nrootdir: /home/antigravity/project-forge/validation_fixture\nconfigfile: ../../../../tmp/forge_pytest_k37eix5b/empty_pytest.ini\nplugins: anyio-4.16.0\ncollecting ... collected 6 items\n\ntests/test_broken_import.py::test_broken_import_failure FAILED           [ 16%]\ntests/test_calculator.py::test_add_passing PASSED                        [ 33%]\ntests/test_calculator.py::test_multiply_passing PASSED                   [ 50%]\ntests/test_calculator.py::test_divide_by_zero_raises_passing PASSED      [ 66%]\ntests/test_calculator.py::test_subtract_deliberate_assertion_failure FAILED [ 83%]\ntests/test_calculator.py::test_runtime_type_error_deliberate_failure FAILED [100%]\n\n=================================== FAILURES ===================================\n__________________________ test_broken_import_failure __________________________\ntests/test_broken_import.py:5: in test_broken_import_failure\n    import definitely_nonexistent_module_for_forge_validation  # noqa: F401\nE   ModuleNotFoundError: No module named 'definitely_nonexistent_module_for_forge_validation'\n__________________ test_subtract_deliberate_assertion_failure __________________\ntests/test_calculator.py:23: in test_subtract_deliberate_assertion_failure\n    assert subtract(10, 4) == 999\nE   assert 6 == 999\nE    +  where 6 = subtract(10, 4)\n__________________ test_runtime_type_error_deliberate_failure __________________\ntests/test_calculator.py:28: in test_runtime_type_error_deliberate_failure\n    assert add(\"not-a-number\", 5) == 5  # type: ignore[arg-type]\nsrc/calculator.py:5: in add\n    return a + b\nE   TypeError: can only concatenate str (not \"int\") to str\n----------- generated xml file: /tmp/forge_pytest_k37eix5b/junit.xml -----------\n=========================== short test summary info ============================\nFAILED tests/test_broken_import.py::test_broken_import_failure - ModuleNotFou...\nFAILED tests/test_calculator.py::test_subtract_deliberate_assertion_failure\nFAILED tests/test_calculator.py::test_runtime_type_error_deliberate_failure\n========================= 3 failed, 3 passed in 0.08s ==========================\n",
+    "stderr": "",
+    "executed_at": "2026-12-23T03:21:08.286469+00:00",
+    "rerun_of_run_id": null,
+    "selected_node_ids": []
+  },
+  "time_savings": {
+    "operations": [
+      {
+        "operation_name": "repository_intelligence",
+        "started_at": "2026-12-23T03:21:08.234424+00:00",
+        "completed_at": "2026-12-23T03:21:08.250490+00:00",
+        "duration_ms": 16.06,
+        "files_examined": 14,
+        "findings_produced": 13,
+        "tests_executed": 0,
+        "results_generated": 1,
+        "manual_baseline_minutes": 11.4,
+        "estimated_saved_minutes": 11.3997,
+        "baseline_formula": "10.0 min base + (14 files / 10) \u00d7 1.0 min"
+      },
+      {
+        "operation_name": "code_diagnostics",
+        "started_at": "2026-12-23T03:21:08.250679+00:00",
+        "completed_at": "2026-12-23T03:21:08.274081+00:00",
+        "duration_ms": 23.4,
+        "files_examined": 14,
+        "findings_produced": 39,
+        "tests_executed": 0,
+        "results_generated": 39,
+        "manual_baseline_minutes": 14.8,
+        "estimated_saved_minutes": 14.7996,
+        "baseline_formula": "12.0 min base + (14 files / 10) \u00d7 2.0 min"
+      },
+      {
+        "operation_name": "security_inspection",
+        "started_at": "2026-12-23T03:21:08.274223+00:00",
+        "completed_at": "2026-12-23T03:21:08.281742+00:00",
+        "duration_ms": 7.52,
+        "files_examined": 14,
+        "findings_produced": 12,
+        "tests_executed": 0,
+        "results_generated": 12,
+        "manual_baseline_minutes": 12.1,
+        "estimated_saved_minutes": 12.0999,
+        "baseline_formula": "10.0 min base + (14 files / 10) \u00d7 1.5 min"
+      },
+      {
+        "operation_name": "testing_laboratory",
+        "started_at": "2026-12-23T03:21:08.281895+00:00",
+        "completed_at": "2026-12-23T03:21:08.787727+00:00",
+        "duration_ms": 505.83,
+        "files_examined": 2,
+        "findings_produced": 3,
+        "tests_executed": 6,
+        "results_generated": 1,
+        "manual_baseline_minutes": 8.0,
+        "estimated_saved_minutes": 7.9916,
+        "baseline_formula": "8.0 min manual test discovery, run, and failure triage"
+      },
+      {
+        "operation_name": "documentation_generation",
+        "started_at": "2026-12-23T03:21:10.247418+00:00",
+        "completed_at": "2026-12-23T03:21:10.248284+00:00",
+        "duration_ms": 0.85,
+        "files_examined": 14,
+        "findings_produced": 0,
+        "tests_executed": 0,
+        "results_generated": 7,
+        "manual_baseline_minutes": 15.0,
+        "estimated_saved_minutes": 15.0,
+        "baseline_formula": "15.0 min manual authoring of 7 engineering reports"
+      },
+      {
+        "operation_name": "reproducibility_and_persistence",
+        "started_at": "2026-12-23T03:21:08.787888+00:00",
+        "completed_at": "2026-12-23T03:21:10.248494+00:00",
+        "duration_ms": 1460.6,
+        "files_examined": 14,
+        "findings_produced": 0,
+        "tests_executed": 0,
+        "results_generated": 8,
+        "manual_baseline_minutes": 5.0,
+        "estimated_saved_minutes": 4.9757,
+        "baseline_formula": "5.0 min manual environment capture, checksums, and logging"
+      }
+    ],
+    "total_actual_ms": 2014.26,
+    "total_actual_minutes": 0.0336,
+    "total_manual_baseline_minutes": 66.3,
+    "estimated_time_saved_minutes": 66.27,
+    "baseline_config": {
+      "repository_inventory_base_min": 10.0,
+      "repository_inventory_per_10_files_min": 1.0,
+      "code_diagnostics_base_min": 12.0,
+      "code_diagnostics_per_10_files_min": 2.0,
+      "security_inspection_base_min": 10.0,
+      "security_inspection_per_10_files_min": 1.5,
+      "test_lab_base_min": 8.0,
+      "documentation_generation_base_min": 15.0,
+      "reproducibility_export_base_min": 5.0
+    },
+    "methodology_note": "Estimated time saved = documented manual baseline minutes \u2212 actual measured automated execution time. Actual times are wall-clock durations recorded per operation; manual baselines are transparent, user-adjustable estimates representing manual engineering effort for equivalent inspection tasks."
+  },
+  "reports": {
+    "README.md": {
+      "filename": "README.md",
+      "title": "Project Analysis Overview",
+      "content": "# validation_fixture \u2014 Automated Project Overview\n\n> Generated by **PROJECT FORGE** (Run `forge-20261223T032108Z-cc3ded02`) from actual local repository inspection.\n\n## Snapshot\n\n| Metric | Measured Value |\n| --- | --- |\n| Repository Path | `/home/antigravity/project-forge/validation_fixture` |\n| Project Fingerprint (SHA-256) | `1eeb8a9e84472176...` |\n| Total Files | 14 (10 source files) |\n| Total Lines | 218 |\n| Languages | Python (95.0%), JSON (2.3%), Text (1.8%), Markdown (0.9%), Other (0.0%) |\n| Frameworks & Tooling | Flask, Pytest |\n| Diagnostic Findings | 39 |\n| Security Indicators / Advisories | 12 |\n| Test Status | Executed via `pytest` \u2014 **3 passed**, **3 failed**, **0 errors**, **0 skipped** (499.5 ms) |\n| Automated Analysis Time | 2014.3 ms (0.0336 min) |\n\n## Entry Points\n\n- No explicit entry points detected.\n\n## Generated Documentation Suite\n\n- `PROJECT_INVENTORY.md` \u2014 File inventory, languages, configs, suspicious/unused files, and code duplication.\n- `ARCHITECTURE_REPORT.md` \u2014 Structural organization, frameworks, entry points, and maintainability profile.\n- `SECURITY_REPORT.md` \u2014 Evidence-based static security indicators and dependency advisories.\n- `TEST_REPORT.md` \u2014 Discovered test suites, actual execution results, failure categorization, and coverage gaps.\n- `DEPENDENCY_REPORT.md` \u2014 Declared packages, manifest consistency, and local advisory matches.\n- `ENGINEERING_SUMMARY.md` \u2014 Executive summary, prioritized action plan, and time-savings breakdown.\n",
+      "sha256": "1229f6ebb9776907c95bf5b90f4b309cfafb0cd39cd0787ea2fed47d556880f0",
+      "size_bytes": 1507,
+      "generated_at": "2026-12-23T03:21:10.248554+00:00"
+    },
+    "PROJECT_INVENTORY.md": {
+      "filename": "PROJECT_INVENTORY.md",
+      "title": "Project Inventory",
+      "content": "# Project Inventory \u2014 validation_fixture\n\n- **Run ID:** `forge-20261223T032108Z-cc3ded02`\n- **Repository Path:** `/home/antigravity/project-forge/validation_fixture`\n- **Project Fingerprint (SHA-256):** `1eeb8a9e844721764748fa8001bf23f14740da65aca6bd0edc32cec42c391715`\n- **Total Files:** 14 | **Source Files:** 10 | **Total Lines:** 218 | **Total Bytes:** 6,350\n\n## Language Breakdown\n\n| Language | Files | Lines | Bytes | Share |\n| --- | ---: | ---: | ---: | ---: |\n| Python | 10 | 207 | 6,086 | 94.95% |\n| JSON | 1 | 5 | 85 | 2.29% |\n| Text | 1 | 4 | 138 | 1.83% |\n| Markdown | 1 | 2 | 41 | 0.92% |\n| Other | 1 | 0 | 0 | 0.00% |\n\n## Detected Frameworks & Tooling\n\n| Framework | Category | Confidence | Evidence |\n| --- | --- | --- | --- |\n| Flask | Backend Web Framework | high | `requirements.txt` |\n| Pytest | Testing Framework | medium | `tests/test_calculator.py` |\n\n## Configuration Files (2)\n\n- `config/broken_config.json`\n- `requirements.txt`\n\n## Missing Documentation Indicators (5)\n\n- **README.md (incomplete)** (`README.md`, importance: `medium`): README.md is very short (40 chars) and likely lacks setup/usage instructions.\n- **LICENSE** (`LICENSE`, importance: `medium`): No license file detected at repository root; usage rights are ambiguous.\n- **.gitignore** (`.gitignore`, importance: `low`): No .gitignore file found at repository root to prevent committing build/env artifacts.\n- **CHANGELOG.md / RELEASE_NOTES.md** (`CHANGELOG.md`, importance: `low`): No release history or changelog document found.\n- **Architecture Documentation** (`docs/ARCHITECTURE.md`, importance: `medium`): Repository contains 8 non-test source files but no dedicated docs/ or architecture guide.\n\n## Suspicious or Potentially Unused Files (7)\n\n- `scratch.bak` (0 bytes): Empty file (0 bytes) \u2014 potentially leftover placeholder or unused artifact.\n- `config/app_settings.py` (264 bytes): Python module `app_settings` is not referenced by any `import` statement and is not a detected entry point or test module (potential orphan/unused file).\n- `src/app.py` (1736 bytes): Python module `app` is not referenced by any `import` statement and is not a detected entry point or test module (potential orphan/unused file).\n- `src/broken_syntax.py` (195 bytes): Python module `broken_syntax` is not referenced by any `import` statement and is not a detected entry point or test module (potential orphan/unused file).\n- `src/duplicated_a.py` (752 bytes): Python module `duplicated_a` is not referenced by any `import` statement and is not a detected entry point or test module (potential orphan/unused file).\n- `src/duplicated_b.py` (753 bytes): Python module `duplicated_b` is not referenced by any `import` statement and is not a detected entry point or test module (potential orphan/unused file).\n- `src/perf_and_dead.py` (876 bytes): Python module `perf_and_dead` is not referenced by any `import` statement and is not a detected entry point or test module (potential orphan/unused file).\n\n## Duplicated Code Blocks (1)\n\n- Block `6388bc3ba3c2b3d3` (14 normalized lines): `src/duplicated_a.py:L5-L21`, `src/duplicated_b.py:L5-L21`\n\n## Repository Structure\n\n```text\nREADME.md\nconfig/app_settings.py\nconfig/broken_config.json\nrequirements.txt\nscratch.bak\nsrc/__init__.py\nsrc/app.py\nsrc/broken_syntax.py\nsrc/calculator.py\nsrc/duplicated_a.py\nsrc/duplicated_b.py\nsrc/perf_and_dead.py\ntests/test_broken_import.py\ntests/test_calculator.py\n```\n",
+      "sha256": "2bf9e4e081a2ad9c12a2b5486afe54ac546f7e92b216ef0eb361c9ecb320e01f",
+      "size_bytes": 3432,
+      "generated_at": "2026-12-23T03:21:10.248554+00:00"
+    },
+    "ARCHITECTURE_REPORT.md": {
+      "filename": "ARCHITECTURE_REPORT.md",
+      "title": "Architecture Report",
+      "content": "# Architecture Report \u2014 validation_fixture\n\n- **Run ID:** `forge-20261223T032108Z-cc3ded02`\n- **Fingerprint:** `1eeb8a9e844721764748fa8001bf23f14740da65aca6bd0edc32cec42c391715`\n\n## Top-Level Structural Layout\n\n| Directory / Root | File Count |\n| --- | ---: |\n| `src` | 7 |\n| `(root)` | 3 |\n| `config` | 2 |\n| `tests` | 2 |\n\n## Build & Execution Entry Points\n\n| Path | Kind | Description |\n| --- | --- | --- |\n| None | - | - |\n\n## Technology Stack\n\n- **Flask** (Backend Web Framework) \u2014 evidence: requirements.txt\n- **Pytest** (Testing Framework) \u2014 evidence: tests/test_calculator.py\n\n## Maintainability, Complexity & Structural Findings (24)\n\n- **[MEDIUM]** `src/duplicated_a.py:5` \u2014 Duplicated code block (14 normalized lines across 2 locations) (confirmed)\n- **[MEDIUM]** `src/perf_and_dead.py:14` \u2014 Unreachable code after `return` in src/perf_and_dead.py (confirmed)\n- **[MEDIUM]** `src/perf_and_dead.py:23` \u2014 Deeply nested loop (depth 3) in src/perf_and_dead.py (static_indicator)\n- **[LOW]** `src/app.py:9` \u2014 Unused import `nonexistent_phantom_library_xyz` in src/app.py (static_indicator)\n- **[LOW]** `src/app.py:10` \u2014 Unused imported symbol `missing_helper` in src/app.py (static_indicator)\n- **[LOW]** `src/app.py:13` \u2014 Potentially unused function `get_user_by_name()` in src/app.py (static_indicator)\n- **[LOW]** `src/app.py:20` \u2014 Potentially unused function `run_admin_diagnostic()` in src/app.py (static_indicator)\n- **[LOW]** `src/app.py:26` \u2014 Potentially unused function `evaluate_expression()` in src/app.py (static_indicator)\n- **[LOW]** `src/app.py:31` \u2014 Potentially unused function `load_untrusted_yaml()` in src/app.py (static_indicator)\n- **[LOW]** `src/app.py:36` \u2014 Potentially unused function `read_uploaded_file()` in src/app.py (static_indicator)\n- **[LOW]** `src/app.py:44` \u2014 Potentially unused function `hash_user_password()` in src/app.py (static_indicator)\n- **[LOW]** `src/app.py:49` \u2014 Potentially unused function `parse_with_bare_except()` in src/app.py (static_indicator)\n- **[LOW]** `src/app.py:56` \u2014 Potentially unused function `validate_model_name()` in src/app.py (static_indicator)\n- **[LOW]** `src/calculator.py:22` \u2014 Potentially unused function `untested_power()` in src/calculator.py (static_indicator)\n- **[LOW]** `src/duplicated_a.py:4` \u2014 Potentially unused function `normalize_invoice_records_a()` in src/duplicated_a.py (static_indicator)\n- **[LOW]** `src/duplicated_b.py:4` \u2014 Potentially unused function `normalize_invoice_records_b()` in src/duplicated_b.py (static_indicator)\n- **[LOW]** `src/perf_and_dead.py:3` \u2014 Unused import `json` in src/perf_and_dead.py (static_indicator)\n- **[LOW]** `src/perf_and_dead.py:7` \u2014 Potentially unused function `append_audit_entry()` in src/perf_and_dead.py (static_indicator)\n- **[LOW]** `src/perf_and_dead.py:12` \u2014 Potentially unused function `unreachable_example()` in src/perf_and_dead.py (static_indicator)\n- **[LOW]** `src/perf_and_dead.py:18` \u2014 Potentially unused function `triple_nested_search()` in src/perf_and_dead.py (static_indicator)\n- **[LOW]** `src/perf_and_dead.py:22` \u2014 `re.compile()` invoked inside a loop in src/perf_and_dead.py (static_indicator)\n- **[LOW]** `src/perf_and_dead.py:25` \u2014 String concatenation (`+=`) inside loop in src/perf_and_dead.py (static_indicator)\n- **[LOW]** `src/perf_and_dead.py:29` \u2014 Potentially unused function `orphan_helper_never_called()` in src/perf_and_dead.py (static_indicator)\n- **[LOW]** `tests/test_broken_import.py:5` \u2014 Unused import `definitely_nonexistent_module_for_forge_validation` in tests/test_broken_import.py (static_indicator)\n",
+      "sha256": "bdfff4511d4af7a728f5c0fdd967c25aad5f4bb0c2ac3dff9bec2c968441d8a0",
+      "size_bytes": 3631,
+      "generated_at": "2026-12-23T03:21:10.248554+00:00"
+    },
+    "SECURITY_REPORT.md": {
+      "filename": "SECURITY_REPORT.md",
+      "title": "Security Inspection Report",
+      "content": "# Security Inspection Report \u2014 validation_fixture\n\n> **IMPORTANT DISCLAIMER:** PROJECT FORGE performs static security inspection and local dependency advisory matching. It is NOT a complete penetration test and cannot guarantee the absence of vulnerabilities. All findings are labeled as static indicators, configuration defects, or advisory matches and require engineering verification.\n\n- **Run ID:** `forge-20261223T032108Z-cc3ded02`\n- **Project Fingerprint:** `1eeb8a9e844721764748fa8001bf23f14740da65aca6bd0edc32cec42c391715`\n- **Total Findings:** 12 (Critical: 4, High: 5, Medium: 3, Low: 0, Info: 0)\n- **By Classification:** Static Indicators: 9 | Verified Config Defects: 1 | Advisory Matches: 2\n\n## Detailed Findings\n\n### [CRITICAL] Potential exposed AWS Access Key ID in config/app_settings.py\n\n- **Finding ID:** `sec-26f10af5a5f7` | **Rule:** `SEC-KEY-001` | **Classification:** `static_indicator`\n- **Location:** `config/app_settings.py:5` | **CWE:** `CWE-798` | **OWASP:** A02:2021 Cryptographic Failures\n- **Explanation:** Line 5 matches the token format of a AWS Access Key ID. Hardcoded keys in source control can be compromised if the repository is shared.\n- **Evidence:** `L5: matched AWS Access Key ID (AKIA***REDACTED***LE)`\n- **Reproduction:** Inspect config/app_settings.py:L5.\n- **Suggested Fix:** Revoke/rotate the key if live, remove it from source code, and load secrets via environment variables or a secret manager.\n- **Verification Method:** Confirm literal secret is removed and re-run PROJECT FORGE security scan.\n\n### [CRITICAL] Known vulnerable dependency version: `PyYAML==5.3.1` (CVE-2020-14343)\n\n- **Finding ID:** `sec-f2e65cf4a8ca` | **Rule:** `SEC-DEP-001` | **Classification:** `advisory_match`\n- **Location:** `requirements.txt:1` | **CWE:** `CWE-1395` | **OWASP:** A06:2021 Vulnerable and Outdated Components\n- **Explanation:** PyYAML < 5.4 allows arbitrary code execution via FullLoader/yaml.load on untrusted YAML. Installed/declared version `5.3.1` is below fixed version `5.4`.\n- **Evidence:** `requirements.txt: PyYAML ==5.3.1 (Advisory: CVE-2020-14343)`\n- **Reproduction:** Inspect `requirements.txt` for `PyYAML` and compare against CVE-2020-14343.\n- **Suggested Fix:** Upgrade `PyYAML` to version `>=5.4` in `requirements.txt` and re-run tests.\n- **Verification Method:** Verify `PyYAML` version is `>=5.4` and re-run security inspection.\n\n### [CRITICAL] Potential SQL injection via string-interpolated query in src/app.py\n\n- **Finding ID:** `sec-be35cc59fc6c` | **Rule:** `SEC-INJ-001` | **Classification:** `static_indicator`\n- **Location:** `src/app.py:16` | **CWE:** `CWE-89` | **OWASP:** A03:2021 Injection\n- **Explanation:** Database `.execute()` is called with a dynamically formatted SQL string (f-string, `%`, `.format`, or `+`). Unsanitized parameters can alter query structure.\n- **Evidence:** `L16: cursor.execute(f\"SELECT id, username FROM users WHERE username = '{username}'\")`\n- **Reproduction:** Inspect SQL construction at src/app.py:L16 and test with input containing `' OR '1'='1`.\n- **Suggested Fix:** Use parameterized queries (`cursor.execute('SELECT ... WHERE id = ?', (user_id,))`).\n- **Verification Method:** Verify parameterized placeholders are used and add a SQL injection regression test.\n\n### [CRITICAL] Dynamic code execution via `eval()` in src/app.py\n\n- **Finding ID:** `sec-f3e3a297d182` | **Rule:** `SEC-INJ-002` | **Classification:** `static_indicator`\n- **Location:** `src/app.py:28` | **CWE:** `CWE-95` | **OWASP:** A03:2021 Injection\n- **Explanation:** Calling `eval()` executes arbitrary Python code and leads to remote code execution if reachable by untrusted input.\n- **Evidence:** `L28: return eval(expr)`\n- **Reproduction:** Trace input reaching `eval()` at src/app.py:L28.\n- **Suggested Fix:** Replace `eval()` with `ast.literal_eval()` for data literals or use an explicit safe parser/dispatch table.\n- **Verification Method:** Confirm dynamic `eval`/`exec` is eliminated and run unit tests.\n\n### [HIGH] Hardcoded credential indicator for `DB_PASSWORD` in config/app_settings.py\n\n- **Finding ID:** `sec-79fcd3a8777a` | **Rule:** `SEC-CRED-001` | **Classification:** `static_indicator`\n- **Location:** `config/app_settings.py:4` | **CWE:** `CWE-798` | **OWASP:** A07:2021 Identification and Authentication Failures\n- **Explanation:** Variable `DB_PASSWORD` is assigned a literal string value in source/configuration code. Verify whether this is a real credential or test fixture.\n- **Evidence:** `L4: DB_PASSWORD = \"fixt***REDACTED***9!\"`\n- **Reproduction:** Inspect config/app_settings.py:L4.\n- **Suggested Fix:** Load `DB_PASSWORD` from environment variables (`os.environ.get(...)`) or a local untracked `.env` file.\n- **Verification Method:** Confirm credential is externalized and verify app starts with env var configuration.\n\n### [HIGH] Subprocess invoked with `shell=True` via `subprocess.check_output`\n\n- **Finding ID:** `sec-238907ac9a6b` | **Rule:** `SEC-SUBPROC-001` | **Classification:** `static_indicator`\n- **Location:** `src/app.py:22` | **CWE:** `CWE-78` | **OWASP:** A03:2021 Injection\n- **Explanation:** `subprocess.check_output(..., shell=True)` invokes a system shell, creating OS command injection risk if any command argument incorporates external or untrusted data.\n- **Evidence:** `L22: out = subprocess.check_output(f\"echo {user_cmd}\", shell=True, text=True)`\n- **Reproduction:** Inspect `subprocess.check_output` arguments at src/app.py:L22.\n- **Suggested Fix:** Pass the command as an argument list (`['cmd', arg1]`) with `shell=False`.\n- **Verification Method:** Confirm `shell=True` is removed and test command execution with special characters.\n\n### [HIGH] Unsafe `yaml.load()` without `SafeLoader` in src/app.py\n\n- **Finding ID:** `sec-1b8846061e62` | **Rule:** `SEC-INJ-003` | **Classification:** `static_indicator`\n- **Location:** `src/app.py:33` | **CWE:** `CWE-502` | **OWASP:** A08:2021 Software and Data Integrity Failures\n- **Explanation:** Calling `yaml.load()` without `SafeLoader` permits arbitrary Python object instantiation.\n- **Evidence:** `L33: return yaml.load(raw_yaml)`\n- **Reproduction:** Inspect `yaml.load()` call at src/app.py:L33.\n- **Suggested Fix:** Replace `yaml.load(...)` with `yaml.safe_load(...)`.\n- **Verification Method:** Verify `yaml.safe_load()` is used and test YAML loading.\n\n### [HIGH] Potential path traversal in dynamic `open()` call in src/app.py\n\n- **Finding ID:** `sec-5175a7dc8580` | **Rule:** `SEC-FILE-003` | **Classification:** `static_indicator`\n- **Location:** `src/app.py:38` | **CWE:** `CWE-22` | **OWASP:** A01:2021 Broken Access Control\n- **Explanation:** File path passed to `open()` combines a base path with a variable that may originate from external input without visible `.resolve()` / `is_relative_to()` containment enforcement.\n- **Evidence:** `L38: f = open(os.path.join(\"/var/data/uploads\", user_filename), \"r\", encoding=\"utf-8\")`\n- **Reproduction:** Test `src/app.py` at line 38 with a filename containing `../../etc/passwd`.\n- **Suggested Fix:** Resolve the final path with `Path(base, name).resolve()` and enforce `resolved.is_relative_to(base.resolve())`.\n- **Verification Method:** Add a unit test confirming `../` paths are rejected with a 400/ValueError.\n\n### [HIGH] Weak hash algorithm `hashlib.md5()` used in src/app.py\n\n- **Finding ID:** `sec-a6dbe0d5bb6c` | **Rule:** `SEC-AUTH-001` | **Classification:** `static_indicator`\n- **Location:** `src/app.py:46` | **CWE:** `CWE-328` | **OWASP:** A02:2021 Cryptographic Failures\n- **Explanation:** `hashlib.md5()` is cryptographically broken and unsuitable for password hashing or security digests.\n- **Evidence:** `L46: return hashlib.md5(password.encode(\"utf-8\")).hexdigest()`\n- **Reproduction:** Inspect hash usage at src/app.py:L46.\n- **Suggested Fix:** Use `argon2`, `bcrypt`, or `hashlib.scrypt` / `pbkdf2_hmac` for passwords, or `hashlib.sha256` for integrity digests.\n- **Verification Method:** Confirm strong password hashing / SHA-256 is in place and auth tests pass.\n\n### [MEDIUM] Debug mode enabled unconditionally (`DEBUG = True`) in config/app_settings.py\n\n- **Finding ID:** `sec-f76bb96be2ea` | **Rule:** `SEC-CFG-001` | **Classification:** `verified_configuration_defect`\n- **Location:** `config/app_settings.py:3` | **CWE:** `CWE-489` | **OWASP:** A05:2021 Security Misconfiguration\n- **Explanation:** Enabling debug mode unconditionally can expose stack traces, internal variables, and interactive debuggers in production.\n- **Evidence:** `L3: DEBUG = True`\n- **Reproduction:** Inspect config/app_settings.py:L3.\n- **Suggested Fix:** Default `DEBUG` to `False` and toggle it only via an explicit environment variable.\n- **Verification Method:** Confirm `DEBUG` evaluates to `False` when no dev environment variable is set.\n\n### [MEDIUM] Permissive wildcard CORS policy (`*`) in config/app_settings.py\n\n- **Finding ID:** `sec-307a7531fdee` | **Rule:** `SEC-WEB-001` | **Classification:** `static_indicator`\n- **Location:** `config/app_settings.py:7` | **CWE:** `CWE-942` | **OWASP:** A05:2021 Security Misconfiguration\n- **Explanation:** Allowing all origins (`*`) can permit unintended cross-origin access if sensitive endpoints or credentials are exposed.\n- **Evidence:** `L7: \"allow_origins\": [\"*\"],`\n- **Reproduction:** Inspect CORS middleware configuration at config/app_settings.py:L7.\n- **Suggested Fix:** Restrict `allow_origins` to explicitly trusted origin URLs.\n- **Verification Method:** Send a cross-origin request with an untrusted `Origin` header and confirm it is rejected.\n\n### [MEDIUM] Known vulnerable dependency version: `requests==2.28.0` (CVE-2023-32681)\n\n- **Finding ID:** `sec-defc42803a9f` | **Rule:** `SEC-DEP-001` | **Classification:** `advisory_match`\n- **Location:** `requirements.txt:1` | **CWE:** `CWE-1395` | **OWASP:** A06:2021 Vulnerable and Outdated Components\n- **Explanation:** Requests < 2.31.0 may leak Proxy-Authorization headers to destination servers on redirects. Installed/declared version `2.28.0` is below fixed version `2.31.0`.\n- **Evidence:** `requirements.txt: requests ==2.28.0 (Advisory: CVE-2023-32681)`\n- **Reproduction:** Inspect `requirements.txt` for `requests` and compare against CVE-2023-32681.\n- **Suggested Fix:** Upgrade `requests` to version `>=2.31.0` in `requirements.txt` and re-run tests.\n- **Verification Method:** Verify `requests` version is `>=2.31.0` and re-run security inspection.\n\n",
+      "sha256": "95ff1abae1e99580f91459cf61b3ca2a309197840d76443cadd634ee33c9aa0d",
+      "size_bytes": 10418,
+      "generated_at": "2026-12-23T03:21:10.248554+00:00"
+    },
+    "TEST_REPORT.md": {
+      "filename": "TEST_REPORT.md",
+      "title": "Test Laboratory Report",
+      "content": "# Test Laboratory Report \u2014 validation_fixture\n\n- **Run ID:** `forge-20261223T032108Z-cc3ded02`\n- **Discovered Frameworks:** pytest\n- **Discovered Test Files (2):** `tests/test_broken_import.py`, `tests/test_calculator.py`\n\n## Execution Summary\n\n| Field | Value |\n| --- | --- |\n| Execution Status | Executed (`pytest`) |\n| Command | `/home/antigravity/project-forge/.venv/bin/python3 -m pytest --rootdir=/home/antigravity/project-forge/validation_fixture --junitxml=/tmp/forge_pytest_k37eix5b/junit.xml -v --tb=short -o addopts= --continue-on-collection-errors -c /tmp/forge_pytest_k37eix5b/empty_pytest.ini tests/test_broken_import.py tests/test_calculator.py` |\n| Return Code | `1` |\n| Timed Out | `False` (limit: 120s) |\n| Duration | 499.52 ms |\n| Total Run | 6 |\n| Passed | 3 |\n| Failed | 3 |\n| Errors | 0 |\n| Skipped | 0 |\n\n## Failure Categorization\n\n- `assertion_failure`: 1\n- `import_error`: 1\n- `type_or_value_error`: 1\n\n## Failing / Errored Test Cases (3)\n\n- **`tests/test_broken_import.py::test_broken_import_failure`** (`failed`, category: `import_error`): ModuleNotFoundError: No module named 'definitely_nonexistent_module_for_forge_validation'\n- **`tests/test_calculator.py::test_subtract_deliberate_assertion_failure`** (`failed`, category: `assertion_failure`): assert 6 == 999\n +  where 6 = subtract(10, 4)\n- **`tests/test_calculator.py::test_runtime_type_error_deliberate_failure`** (`failed`, category: `type_or_value_error`): TypeError: can only concatenate str (not \"int\") to str\n\n## Missing Test Recommendations (6)\n\n- `src/app.py` -> suggested `tests/test_app.py`: Module defines 8 public symbol(s) with no matching test file or test import. (symbols: get_user_by_name, run_admin_diagnostic, evaluate_expression, load_untrusted_yaml, read_uploaded_file)\n- `src/broken_syntax.py` -> suggested `tests/test_broken_syntax.py`: File currently has a SyntaxError; fix syntax first, then add unit tests.\n- `src/calculator.py` -> suggested `tests/test_calculator.py`: 1 public symbol(s) in `src/calculator.py` are not referenced by existing tests. (symbols: untested_power)\n- `src/duplicated_a.py` -> suggested `tests/test_duplicated_a.py`: Module defines 1 public symbol(s) with no matching test file or test import. (symbols: normalize_invoice_records_a)\n- `src/duplicated_b.py` -> suggested `tests/test_duplicated_b.py`: Module defines 1 public symbol(s) with no matching test file or test import. (symbols: normalize_invoice_records_b)\n- `src/perf_and_dead.py` -> suggested `tests/test_perf_and_dead.py`: Module defines 4 public symbol(s) with no matching test file or test import. (symbols: append_audit_entry, unreachable_example, triple_nested_search, orphan_helper_never_called)\n",
+      "sha256": "5c78431ae656071efbe23f8471e49a068b2b19e9f051c158c201949a3cd2df69",
+      "size_bytes": 2702,
+      "generated_at": "2026-12-23T03:21:10.248554+00:00"
+    },
+    "DEPENDENCY_REPORT.md": {
+      "filename": "DEPENDENCY_REPORT.md",
+      "title": "Dependency Report",
+      "content": "# Dependency Report \u2014 validation_fixture\n\n- **Run ID:** `forge-20261223T032108Z-cc3ded02`\n- **Total Declared Dependencies:** 3\n\n## Declared Dependencies\n\n| Ecosystem | Package | Version Spec | Manifest | Scope |\n| --- | --- | --- | --- | --- |\n| python | `flask` | `*` | `requirements.txt` | prod |\n| python | `PyYAML` | `==5.3.1` | `requirements.txt` | prod |\n| python | `requests` | `==2.28.0` | `requirements.txt` | prod |\n\n## Dependency & Import Diagnostics (5)\n\n- **[HIGH]** `src/app.py:9` \u2014 Unresolved import `nonexistent_phantom_library_xyz` in src/app.py: Module `nonexistent_phantom_library_xyz` is not part of Python stdlib, not found in the repository, not declared in dependency manifests, and not installed in the active Python environment.\n- **[HIGH]** `src/app.py:10` \u2014 Broken relative import `.does_not_exist_local` in src/app.py: Relative import `.does_not_exist_local` does not resolve to any Python module or package in the repository.\n- **[HIGH]** `tests/test_broken_import.py:5` \u2014 Unresolved import `definitely_nonexistent_module_for_forge_validation` in tests/test_broken_import.py: Module `definitely_nonexistent_module_for_forge_validation` is not part of Python stdlib, not found in the repository, not declared in dependency manifests, and not installed in the active Python environment.\n- **[MEDIUM]** `src/app.py:8` \u2014 Undeclared third-party dependency `pydantic` imported in src/app.py: `pydantic` is imported in source code and happens to be present in the current environment, but is missing from `requirements.txt` and `pyproject.toml`.\n- **[LOW]** `requirements.txt:1` \u2014 Unpinned production dependency `flask` in requirements.txt: `flask` in `requirements.txt` has no version pin, which undermines reproducible builds.\n\n## Known Vulnerability Advisory Matches (2)\n\n- **[CRITICAL]** `requirements.txt` \u2014 Known vulnerable dependency version: `PyYAML==5.3.1` (CVE-2020-14343): PyYAML < 5.4 allows arbitrary code execution via FullLoader/yaml.load on untrusted YAML. Installed/declared version `5.3.1` is below fixed version `5.4`.\n- **[MEDIUM]** `requirements.txt` \u2014 Known vulnerable dependency version: `requests==2.28.0` (CVE-2023-32681): Requests < 2.31.0 may leak Proxy-Authorization headers to destination servers on redirects. Installed/declared version `2.28.0` is below fixed version `2.31.0`.\n",
+      "sha256": "864b31133e982db985998f6f0454bd317cf44009c78dab2ab07e50b916b8757f",
+      "size_bytes": 2347,
+      "generated_at": "2026-12-23T03:21:10.248554+00:00"
+    },
+    "ENGINEERING_SUMMARY.md": {
+      "filename": "ENGINEERING_SUMMARY.md",
+      "title": "Engineering Summary",
+      "content": "# Engineering Summary \u2014 validation_fixture\n\n- **Run ID:** `forge-20261223T032108Z-cc3ded02`\n- **Project Fingerprint:** `1eeb8a9e844721764748fa8001bf23f14740da65aca6bd0edc32cec42c391715`\n- **PROJECT FORGE Version:** `1.0.0` | **Python:** `3.12.16` | **Platform:** `Linux-6.18.65-x86_64-with-glibc2.39`\n\n## Findings Overview\n\n| Domain | Critical | High | Medium | Low | Info | Total |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: |\n| Code Diagnostics | 1 | 5 | 6 | 27 | 0 | **39** |\n| Security Inspection | 4 | 5 | 3 | 0 | 0 | **12** |\n\n**Testing Laboratory:** Executed (pytest): 3 passed, 3 failed, 0 errors, 0 skipped.\n\n## Engineering Time Savings (Measured vs Documented Manual Baseline)\n\n- **Actual Automated Execution Time:** 2014.26 ms (0.0336 min)\n- **Documented Manual Baseline:** 66.30 min\n- **Estimated Net Time Saved:** **66.27 min**\n\n> Estimated time saved = documented manual baseline minutes \u2212 actual measured automated execution time. Actual times are wall-clock durations recorded per operation; manual baselines are transparent, user-adjustable estimates representing manual engineering effort for equivalent inspection tasks.\n\n| Operation | Actual (ms) | Files | Findings | Tests | Manual Baseline | Est. Saved |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: |\n| `repository_intelligence` | 16.06 ms | 14 | 13 | 0 | 11.40 min | 11.40 min |\n| `code_diagnostics` | 23.40 ms | 14 | 39 | 0 | 14.80 min | 14.80 min |\n| `security_inspection` | 7.52 ms | 14 | 12 | 0 | 12.10 min | 12.10 min |\n| `testing_laboratory` | 505.83 ms | 2 | 3 | 6 | 8.00 min | 7.99 min |\n| `documentation_generation` | 0.85 ms | 14 | 0 | 0 | 15.00 min | 15.00 min |\n| `reproducibility_and_persistence` | 1460.60 ms | 14 | 0 | 0 | 5.00 min | 4.98 min |\n\n## Prioritized Remediation Queue\n\n1. [DIAG/CRITICAL] `src/broken_syntax.py:6` \u2014 Python SyntaxError in src/broken_syntax.py\n1. [DIAG/HIGH] `config/broken_config.json:5` \u2014 Invalid JSON syntax in config/broken_config.json\n1. [DIAG/HIGH] `src/app.py:9` \u2014 Unresolved import `nonexistent_phantom_library_xyz` in src/app.py\n1. [DIAG/HIGH] `src/app.py:10` \u2014 Broken relative import `.does_not_exist_local` in src/app.py\n1. [DIAG/HIGH] `src/perf_and_dead.py:31` \u2014 Literal division by zero in src/perf_and_dead.py\n1. [DIAG/HIGH] `tests/test_broken_import.py:5` \u2014 Unresolved import `definitely_nonexistent_module_for_forge_validation` in tests/test_broken_import.py\n1. [SEC/CRITICAL] `config/app_settings.py:5` \u2014 Potential exposed AWS Access Key ID in config/app_settings.py\n1. [SEC/CRITICAL] `requirements.txt:1` \u2014 Known vulnerable dependency version: `PyYAML==5.3.1` (CVE-2020-14343)\n1. [SEC/CRITICAL] `src/app.py:16` \u2014 Potential SQL injection via string-interpolated query in src/app.py\n1. [SEC/CRITICAL] `src/app.py:28` \u2014 Dynamic code execution via `eval()` in src/app.py\n1. [SEC/HIGH] `config/app_settings.py:4` \u2014 Hardcoded credential indicator for `DB_PASSWORD` in config/app_settings.py\n1. [SEC/HIGH] `src/app.py:22` \u2014 Subprocess invoked with `shell=True` via `subprocess.check_output`\n1. [SEC/HIGH] `src/app.py:33` \u2014 Unsafe `yaml.load()` without `SafeLoader` in src/app.py\n1. [SEC/HIGH] `src/app.py:38` \u2014 Potential path traversal in dynamic `open()` call in src/app.py\n1. [SEC/HIGH] `src/app.py:46` \u2014 Weak hash algorithm `hashlib.md5()` used in src/app.py\n",
+      "sha256": "f55a8d274da7dfdca7f7e11a2ff0d89cbc5848da55f47096f5d648ebc41a1cd5",
+      "size_bytes": 3329,
+      "generated_at": "2026-12-23T03:21:10.248554+00:00"
+    }
+  },
+  "report_checksums": {
+    "README.md": "1229f6ebb9776907c95bf5b90f4b309cfafb0cd39cd0787ea2fed47d556880f0",
+    "PROJECT_INVENTORY.md": "2bf9e4e081a2ad9c12a2b5486afe54ac546f7e92b216ef0eb361c9ecb320e01f",
+    "ARCHITECTURE_REPORT.md": "bdfff4511d4af7a728f5c0fdd967c25aad5f4bb0c2ac3dff9bec2c968441d8a0",
+    "SECURITY_REPORT.md": "95ff1abae1e99580f91459cf61b3ca2a309197840d76443cadd634ee33c9aa0d",
+    "TEST_REPORT.md": "5c78431ae656071efbe23f8471e49a068b2b19e9f051c158c201949a3cd2df69",
+    "DEPENDENCY_REPORT.md": "864b31133e982db985998f6f0454bd317cf44009c78dab2ab07e50b916b8757f",
+    "ENGINEERING_SUMMARY.md": "f55a8d274da7dfdca7f7e11a2ff0d89cbc5848da55f47096f5d648ebc41a1cd5"
+  },
+  "execution_log": [
+    {
+      "timestamp": "2026-12-23T03:21:08.234188+00:00",
+      "level": "INFO",
+      "stage": "init",
+      "message": "Starting PROJECT FORGE run for /home/antigravity/project-forge/validation_fixture"
+    },
+    {
+      "timestamp": "2026-12-23T03:21:08.250544+00:00",
+      "level": "INFO",
+      "stage": "repository_intelligence",
+      "message": "Indexed 14 files (218 lines), fingerprint=1eeb8a9e84472176"
+    },
+    {
+      "timestamp": "2026-12-23T03:21:08.274125+00:00",
+      "level": "INFO",
+      "stage": "code_diagnostics",
+      "message": "Produced 39 evidence-based diagnostic findings"
+    },
+    {
+      "timestamp": "2026-12-23T03:21:08.281786+00:00",
+      "level": "INFO",
+      "stage": "security_inspection",
+      "message": "Produced 12 static security indicators / advisory matches"
+    },
+    {
+      "timestamp": "2026-12-23T03:21:08.787773+00:00",
+      "level": "INFO",
+      "stage": "testing_laboratory",
+      "message": "Executed 6 tests (3 passed, 3 failed, 0 errors)"
+    },
+    {
+      "timestamp": "2026-12-23T03:21:10.248317+00:00",
+      "level": "INFO",
+      "stage": "documentation_generation",
+      "message": "Generated 7 Markdown reports"
+    },
+    {
+      "timestamp": "2026-12-23T03:21:10.249251+00:00",
+      "level": "INFO",
+      "stage": "complete",
+      "message": "Run forge-20261223T032108Z-cc3ded02 finished with status=completed_with_findings"
+    }
+  ]
+}

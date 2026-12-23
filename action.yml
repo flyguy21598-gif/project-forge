@@ -1,0 +1,54 @@
+name: "PROJECT FORGE — Static Diagnostics & Security Inspection"
+description: "Run local-first repository intelligence, Python AST diagnostics, static security checks, and SARIF 2.1.0 export in GitHub Actions."
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  path:
+    description: "Repository directory to inspect"
+    required: false
+    default: "."
+  fail-on:
+    description: "Fail the workflow if findings meet or exceed severity (critical, high, medium, low, or empty for advisory-only)"
+    required: false
+    default: ""
+  sarif-output:
+    description: "Path to write SARIF 2.1.0 output for GitHub Code Scanning"
+    required: false
+    default: "forge-results.sarif"
+  output-dir:
+    description: "Directory to write all 7 Markdown reports, JSON bundle, and CSV exports"
+    required: false
+    default: "forge-reports"
+  config:
+    description: "Optional path to a forge JSON configuration file"
+    required: false
+    default: ""
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python 3.12
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install PROJECT FORGE
+      shell: bash
+      run: |
+        python3 -m pip install --upgrade pip
+        python3 -m pip install -r "${{ github.action_path }}/requirements.txt"
+        python3 -m pip install --no-deps "${{ github.action_path }}"
+
+    - name: Run PROJECT FORGE inspection
+      shell: bash
+      run: |
+        ARGS=(inspect "${{ inputs.path }}" --output-dir "${{ inputs.output-dir }}" --sarif-out "${{ inputs.sarif-output }}")
+        if [ -n "${{ inputs.config }}" ]; then
+          ARGS+=(--config "${{ inputs.config }}")
+        fi
+        if [ -n "${{ inputs.fail-on }}" ]; then
+          ARGS+=(--fail-on "${{ inputs.fail-on }}")
+        fi
+        forge "${ARGS[@]}"

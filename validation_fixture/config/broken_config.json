@@ -1,0 +1,5 @@
+{
+  "service_name": "fixture-api",
+  "port": 9000,
+  "trailing_comma_error": true,
+}

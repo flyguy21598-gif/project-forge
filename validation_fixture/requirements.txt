@@ -1,0 +1,4 @@
+# Deliberately includes vulnerable pinned versions, unpinned dep, and omits imported undeclared deps
+PyYAML==5.3.1
+requests==2.28.0
+flask
