@@ -257,6 +257,7 @@
             <button type="button" class="tab-btn" onclick="showTab('local', this)">One-Command Local</button>
             <button type="button" class="tab-btn" onclick="showTab('pip', this)">pip Install (Wheel)</button>
             <button type="button" class="tab-btn" onclick="showTab('action', this)">GitHub Action (SARIF)</button>
+            <button type="button" class="tab-btn" onclick="showTab('precommit', this)">pre-commit Hook</button>
           </div>
           <pre id="code-docker">docker run --rm -p 127.0.0.1:8765:8765 -v "$(pwd):/repos/workspace:ro" \
   ghcr.io/flyguy21598-gif/project-forge:latest</pre>
@@ -274,6 +275,26 @@ forge inspect . --fail-on high --sarif-out forge-results.sarif</pre>
   if: always()
   with:
     sarif_file: forge-results.sarif</pre>
+          <pre id="code-precommit" style="display:none">repos:
+  - repo: https://github.com/flyguy21598-gif/project-forge
+    rev: v1.0.0
+    hooks:
+      - id: project-forge-inspect</pre>
+        </section>
+
+        <section id="live-reports" class="section">
+          <h2>Live CI-Generated Sample Reports (Updated Automatically)</h2>
+          <p style="color:var(--muted);margin-top:0">
+            Generated live by GitHub Actions running <code>forge inspect ./validation_fixture --run-tests --confirm-test-execution</code>:
+          </p>
+          <div class="tabs">
+            <button type="button" class="tab-btn active" onclick="loadSample('sample-reports/ENGINEERING_SUMMARY.md', this)">ENGINEERING_SUMMARY.md</button>
+            <button type="button" class="tab-btn" onclick="loadSample('sample-reports/SECURITY_REPORT.md', this)">SECURITY_REPORT.md</button>
+            <button type="button" class="tab-btn" onclick="loadSample('sample-reports/TEST_REPORT.md', this)">TEST_REPORT.md</button>
+            <button type="button" class="tab-btn" onclick="loadSample('sample-reports/PROJECT_INVENTORY.md', this)">PROJECT_INVENTORY.md</button>
+            <button type="button" class="tab-btn" onclick="loadSample('sample-reports/validation_fixture.sarif', this)">SARIF 2.1.0</button>
+          </div>
+          <pre id="sample-report-viewer" style="max-height:420px;overflow-y:auto">Loading live CI-generated sample report…</pre>
         </section>
 
         <section id="screenshots" class="section">
@@ -333,7 +354,7 @@ forge inspect . --fail-on high --sarif-out forge-results.sarif</pre>
 
     <script>
       function showTab(name, btn) {
-        ['docker', 'local', 'pip', 'action'].forEach((k) => {
+        ['docker', 'local', 'pip', 'action', 'precommit'].forEach((k) => {
           document.getElementById('code-' + k).style.display = k === name ? 'block' : 'none';
         });
         btn.parentElement.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
@@ -345,6 +366,23 @@ forge inspect . --fail-on high --sarif-out forge-results.sarif</pre>
         btn.parentElement.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
       }
+      async function loadSample(path, btn) {
+        const el = document.getElementById('sample-report-viewer');
+        if (btn) {
+          btn.parentElement.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+        }
+        el.textContent = 'Loading ' + path + '…';
+        try {
+          const resp = await fetch(path);
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          const text = await resp.text();
+          el.textContent = text.slice(0, 12000);
+        } catch (err) {
+          el.textContent = 'Sample report preview unavailable locally (' + err.message + '). View live at https://flyguy21598-gif.github.io/project-forge/';
+        }
+      }
+      loadSample('sample-reports/ENGINEERING_SUMMARY.md');
     </script>
   </body>
 </html>

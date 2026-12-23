@@ -3,6 +3,8 @@ name: Deploy GitHub Pages
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "0 7 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -24,11 +26,23 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Assemble static showcase site
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PROJECT FORGE & generate live sample reports
         run: |
-          mkdir -p _site/assets
+          python3 -m pip install --upgrade pip
+          python3 -m pip install -r requirements-dev.txt
+          python3 -m pip install --no-deps .
+          mkdir -p _site/assets _site/sample-reports
           cp docs/site/index.html _site/index.html
           cp docs/assets/*.png _site/assets/
+          forge inspect ./validation_fixture \
+            --run-tests --confirm-test-execution \
+            --output-dir _site/sample-reports \
+            --sarif-out _site/sample-reports/validation_fixture.sarif
 
       - name: Setup Pages
         uses: actions/configure-pages@v5

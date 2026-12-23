@@ -1,0 +1,7 @@
+- id: project-forge-inspect
+  name: PROJECT FORGE Static Diagnostics & Security Gate
+  description: Run local-first Python AST diagnostics and redacted static security inspection before commit.
+  entry: forge inspect . --fail-on critical
+  language: python
+  pass_filenames: false
+  always_run: true

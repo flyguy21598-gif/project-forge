@@ -3,6 +3,7 @@
 **100% Free, Local-First Software Engineering Automation Platform (MIT License)**
 
 [![CI](https://github.com/flyguy21598-gif/project-forge/actions/workflows/ci.yml/badge.svg)](https://github.com/flyguy21598-gif/project-forge/actions/workflows/ci.yml)
+[![Forge Self-Inspection](https://github.com/flyguy21598-gif/project-forge/actions/workflows/forge-dogfood.yml/badge.svg)](https://github.com/flyguy21598-gif/project-forge/actions/workflows/forge-dogfood.yml)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 ![Python: 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg)
 ![Local-First: 0 Cloud Deps](https://img.shields.io/badge/Local--First-Zero%20Cloud%20%2F%20Zero%20Paid%20APIs-2E7D32.svg)
@@ -119,6 +120,16 @@ jobs:
         if: always()
         with:
           sarif_file: forge-results.sarif
+```
+
+### Option 6: `pre-commit` Hook
+
+```yaml
+repos:
+  - repo: https://github.com/flyguy21598-gif/project-forge
+    rev: v1.0.0
+    hooks:
+      - id: project-forge-inspect
 ```
 
 ---

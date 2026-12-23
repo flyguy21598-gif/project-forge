@@ -1,0 +1,46 @@
+name: Forge Self-Inspection & SARIF Scan
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+jobs:
+  dogfood:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run PROJECT FORGE reusable action on itself
+        uses: ./
+        with:
+          path: "."
+          config: "forge.self.json"
+          fail-on: "critical"
+          sarif-output: "forge-self.sarif"
+          output-dir: "forge-self-reports"
+
+      - name: Upload SARIF to GitHub Code Scanning
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        continue-on-error: true
+        with:
+          sarif_file: forge-self.sarif
+
+      - name: Upload generated Markdown reports & JSON/CSV artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: forge-self-inspection-reports
+          path: |
+            forge-self-reports/
+            forge-self.sarif
+          retention-days: 30
