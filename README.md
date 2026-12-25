@@ -97,11 +97,14 @@ forge inspect . --fail-on high --sarif-out forge-results.sarif
 .venv/bin/forge reproduce <RUN_ID>
 .venv/bin/forge compare <BASE_RUN_ID> <TARGET_RUN_ID> --markdown-summary
 
-# Export JSON, SARIF 2.1.0, SVG badge, or CSV (diagnostics | security | tests | inventory | operations)
+# Export JSON, SARIF 2.1.0, offline HTML, SVG badge, or CSV (diagnostics | security | tests | inventory | operations)
 .venv/bin/forge export <RUN_ID> --format sarif --out forge.sarif
 .venv/bin/forge export <RUN_ID> --format badge --out health-badge.svg
+.venv/bin/forge export <RUN_ID> --format html --out report.html
 .venv/bin/forge export <RUN_ID> --format csv --dataset diagnostics --out diagnostics.csv
 ```
+
+The HTML export is a self-contained offline summary with the Health Score badge, diagnostic and security indicator tables, test results, and estimated time savings. It omits raw evidence, test output, logs, and environment details. The same file is available from the local API at `GET /api/runs/<RUN_ID>/export/html`.
 
 ### Option 5: Drop-In GitHub Action (GitHub Code Scanning)
 
