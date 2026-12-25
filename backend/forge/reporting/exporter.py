@@ -564,5 +564,63 @@ def compare_run_records(base: RunRecord, target: RunRecord) -> RunComparison:
             "files_after": target.inventory.total_files,
             "actual_ms_before": base.time_savings.total_actual_ms,
             "actual_ms_after": target.time_savings.total_actual_ms,
+            "health_score_before": base.health_score.score,
+            "health_score_after": target.health_score.score,
         },
     )
+
+
+def format_comparison_markdown(cmp: RunComparison) -> str:
+    """Format a RunComparison as a concise GitHub Pull Request Markdown summary comment."""
+    fp_badge = "IDENTICAL" if cmp.same_fingerprint else "CHANGED"
+    diag_net = cmp.metrics_delta.get("diagnostics_net_change", 0)
+    sec_net = cmp.metrics_delta.get("security_net_change", 0)
+    score_before = cmp.metrics_delta.get("health_score_before", "N/A")
+    score_after = cmp.metrics_delta.get("health_score_after", "N/A")
+
+    lines = [
+        "## PROJECT FORGE — Run Verification Summary",
+        "",
+        f"- **Base Run:** `{cmp.base_run_id}` (`{cmp.base_fingerprint[:12]}`)",
+        f"- **Target Run:** `{cmp.target_run_id}` (`{cmp.target_fingerprint[:12]}`)",
+        f"- **Fingerprint:** `{fp_badge}` | **Exact Reproduction:** `{'Yes' if cmp.exact_reproduction_possible else 'No'}`",
+        f"- **Health Score:** `{score_before}` → `{score_after}`",
+        "",
+        "| Domain | Resolved | Persisting | Newly Introduced | Net Change |",
+        "| --- | ---: | ---: | ---: | ---: |",
+        f"| Code Diagnostics | {len(cmp.diagnostic_delta.resolved)} | {len(cmp.diagnostic_delta.persisting)} | {len(cmp.diagnostic_delta.newly_introduced)} | {diag_net:+d} |",
+        f"| Security Inspection | {len(cmp.security_delta.resolved)} | {len(cmp.security_delta.persisting)} | {len(cmp.security_delta.newly_introduced)} | {sec_net:+d} |",
+    ]
+
+    if cmp.test_delta.base_executed or cmp.test_delta.target_executed:
+        lines.extend(
+            [
+                "",
+                "### Test Suite Delta",
+                f"- **Newly Passing:** {len(cmp.test_delta.newly_passing)} | **Newly Failing:** {len(cmp.test_delta.newly_failing)} | **Still Failing:** {len(cmp.test_delta.still_failing)}",
+            ]
+        )
+
+    if cmp.diagnostic_delta.resolved or cmp.security_delta.resolved:
+        lines.extend(["", "<details>", "<summary>Resolved Findings</summary>", ""])
+        for item in cmp.diagnostic_delta.resolved[:20]:
+            lines.append(f"- [DIAG/{item['severity'].upper()}] `{item['file_path']}:{item['line_number'] or 1}` — {item['title']}")
+        for item in cmp.security_delta.resolved[:20]:
+            lines.append(f"- [SEC/{item['severity'].upper()}] `{item['file_path']}:{item['line_number'] or 1}` — {item['title']}")
+        lines.extend(["", "</details>"])
+
+    if cmp.diagnostic_delta.newly_introduced or cmp.security_delta.newly_introduced:
+        lines.extend(["", "<details>", "<summary>Newly Introduced Findings</summary>", ""])
+        for item in cmp.diagnostic_delta.newly_introduced[:20]:
+            lines.append(f"- [DIAG/{item['severity'].upper()}] `{item['file_path']}:{item['line_number'] or 1}` — {item['title']}")
+        for item in cmp.security_delta.newly_introduced[:20]:
+            lines.append(f"- [SEC/{item['severity'].upper()}] `{item['file_path']}:{item['line_number'] or 1}` — {item['title']}")
+        lines.extend(["", "</details>"])
+
+    if cmp.environmental_differences:
+        lines.extend(["", f"### Environmental / Config Differences ({len(cmp.environmental_differences)})"])
+        for diff in cmp.environmental_differences:
+            lines.append(f"- `{diff.field}`: `{diff.base_value}` → `{diff.target_value}` — {diff.impact}")
+
+    lines.append("")
+    return "\n".join(lines)

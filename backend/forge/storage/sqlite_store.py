@@ -10,7 +10,7 @@ from typing import Iterator
 
 from forge.config import ManualBaselineConfig
 from forge.logging_config import get_logger
-from forge.models import RunRecord, RunSummary
+from forge.models import AdvisoryRecord, RunRecord, RunSummary, Severity
 
 logger = get_logger("storage")
 
@@ -36,6 +36,8 @@ CREATE TABLE IF NOT EXISTS runs (
     tests_errors INTEGER NOT NULL DEFAULT 0,
     actual_duration_ms REAL NOT NULL DEFAULT 0.0,
     estimated_saved_minutes REAL NOT NULL DEFAULT 0.0,
+    health_score INTEGER NOT NULL DEFAULT 100,
+    health_grade TEXT NOT NULL DEFAULT 'A+',
     payload_json TEXT NOT NULL
 );
 
@@ -99,6 +101,20 @@ CREATE TABLE IF NOT EXISTS settings (
     value_json TEXT NOT NULL,
     updated_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS advisories (
+    advisory_id TEXT NOT NULL,
+    ecosystem TEXT NOT NULL,
+    package_name TEXT NOT NULL,
+    fixed_version TEXT NOT NULL,
+    severity TEXT NOT NULL,
+    summary TEXT NOT NULL,
+    source TEXT NOT NULL DEFAULT 'osv_import',
+    imported_at TEXT NOT NULL,
+    PRIMARY KEY (advisory_id, ecosystem, package_name)
+);
+
+CREATE INDEX IF NOT EXISTS idx_advisories_pkg ON advisories(ecosystem, package_name);
 """
 
 
@@ -127,6 +143,15 @@ class ForgeStore:
     def _init_db(self) -> None:
         with self._connect() as conn:
             conn.executescript(SCHEMA_SQL)
+            # Seamless v1.0 -> v2.0 schema upgrade for existing databases
+            cols = {
+                row["name"]
+                for row in conn.execute("PRAGMA table_info(runs)").fetchall()
+            }
+            if "health_score" not in cols:
+                conn.execute("ALTER TABLE runs ADD COLUMN health_score INTEGER NOT NULL DEFAULT 100")
+            if "health_grade" not in cols:
+                conn.execute("ALTER TABLE runs ADD COLUMN health_grade TEXT NOT NULL DEFAULT 'A+'")
         logger.debug("Initialized SQLite database at %s", self.db_path)
 
     def save_run(self, run: RunRecord) -> None:
@@ -140,8 +165,8 @@ class ForgeStore:
                     project_fingerprint, reproduced_from_run_id, total_files,
                     diagnostic_count, security_count, tests_executed, tests_passed,
                     tests_failed, tests_errors, actual_duration_ms,
-                    estimated_saved_minutes, payload_json
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    estimated_saved_minutes, health_score, health_grade, payload_json
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     run.run_id,
@@ -161,6 +186,8 @@ class ForgeStore:
                     run.test_result.errors,
                     run.time_savings.total_actual_ms,
                     run.time_savings.estimated_time_saved_minutes,
+                    run.health_score.score,
+                    run.health_score.grade,
                     payload,
                 ),
             )
@@ -262,7 +289,8 @@ class ForgeStore:
                     SELECT run_id, created_at, completed_at, status, repo_path, repo_name,
                            project_fingerprint, reproduced_from_run_id, total_files,
                            diagnostic_count, security_count, tests_executed, tests_passed,
-                           tests_failed, tests_errors, actual_duration_ms, estimated_saved_minutes
+                           tests_failed, tests_errors, actual_duration_ms, estimated_saved_minutes,
+                           health_score, health_grade
                     FROM runs
                     WHERE repo_path = ?
                     ORDER BY created_at DESC
@@ -276,7 +304,8 @@ class ForgeStore:
                     SELECT run_id, created_at, completed_at, status, repo_path, repo_name,
                            project_fingerprint, reproduced_from_run_id, total_files,
                            diagnostic_count, security_count, tests_executed, tests_passed,
-                           tests_failed, tests_errors, actual_duration_ms, estimated_saved_minutes
+                           tests_failed, tests_errors, actual_duration_ms, estimated_saved_minutes,
+                           health_score, health_grade
                     FROM runs
                     ORDER BY created_at DESC
                     LIMIT ?
@@ -302,6 +331,8 @@ class ForgeStore:
                     tests_errors=r["tests_errors"],
                     actual_duration_ms=r["actual_duration_ms"],
                     estimated_saved_minutes=r["estimated_saved_minutes"],
+                    health_score=int(r["health_score"]),
+                    health_grade=str(r["health_grade"]),
                 )
                 for r in rows
             ]
@@ -311,6 +342,71 @@ class ForgeStore:
         with self._connect() as conn:
             cursor = conn.execute("DELETE FROM runs WHERE run_id = ?", (run_id,))
             return cursor.rowcount > 0
+
+    def upsert_advisories(self, advisories: list[AdvisoryRecord], imported_at: str) -> int:
+        """Persist imported OSV vulnerability advisories into SQLite."""
+        if not advisories:
+            return 0
+        with self._connect() as conn:
+            conn.executemany(
+                """
+                INSERT OR REPLACE INTO advisories (
+                    advisory_id, ecosystem, package_name, fixed_version,
+                    severity, summary, source, imported_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                [
+                    (
+                        a.advisory_id,
+                        a.ecosystem.lower(),
+                        a.package_name.lower(),
+                        a.fixed_version,
+                        a.severity.value,
+                        a.summary,
+                        a.source,
+                        imported_at,
+                    )
+                    for a in advisories
+                ],
+            )
+        return len(advisories)
+
+    def list_advisories(self, ecosystem: str | None = None) -> list[AdvisoryRecord]:
+        """List all custom imported OSV advisories stored in SQLite."""
+        with self._connect() as conn:
+            if ecosystem:
+                rows = conn.execute(
+                    """
+                    SELECT advisory_id, ecosystem, package_name, fixed_version, severity, summary, source
+                    FROM advisories WHERE ecosystem = ? ORDER BY ecosystem, package_name, advisory_id
+                    """,
+                    (ecosystem.lower(),),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    """
+                    SELECT advisory_id, ecosystem, package_name, fixed_version, severity, summary, source
+                    FROM advisories ORDER BY ecosystem, package_name, advisory_id
+                    """
+                ).fetchall()
+            return [
+                AdvisoryRecord(
+                    advisory_id=r["advisory_id"],
+                    ecosystem=r["ecosystem"],
+                    package_name=r["package_name"],
+                    fixed_version=r["fixed_version"],
+                    severity=Severity(r["severity"]),
+                    summary=r["summary"],
+                    source=r["source"],
+                )
+                for r in rows
+            ]
+
+    def clear_advisories(self) -> int:
+        """Delete all custom imported advisories."""
+        with self._connect() as conn:
+            cursor = conn.execute("DELETE FROM advisories")
+            return cursor.rowcount
 
     def get_baseline_config(self) -> ManualBaselineConfig:
         """Retrieve user-configured manual baseline settings, or defaults."""

@@ -49,6 +49,14 @@ export const ReportsPanel: React.FC<ReportsPanelProps> = ({ run }) => {
             Export SARIF 2.1.0 (GitHub Code Scanning)
           </a>
           <a
+            id="export-badge-link"
+            className="btn"
+            href={api.badgeSvgUrl(run.run_id)}
+            download={`${run.repo_name}-health-badge.svg`}
+          >
+            Download Health Badge (SVG)
+          </a>
+          <a
             id="export-csv-diagnostics"
             className="btn"
             href={api.exportCsvUrl(run.run_id, 'diagnostics')}

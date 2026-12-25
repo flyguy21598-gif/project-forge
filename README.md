@@ -9,9 +9,9 @@
 ![Local-First: 0 Cloud Deps](https://img.shields.io/badge/Local--First-Zero%20Cloud%20%2F%20Zero%20Paid%20APIs-2E7D32.svg)
 ![SARIF 2.1.0](https://img.shields.io/badge/SARIF-2.1.0%20GitHub%20Code%20Scanning-1F6FEB.svg)
 
-**[Live Showcase &amp; Docs](https://flyguy21598-gif.github.io/project-forge/)** · **[v1.0.0 Release](https://github.com/flyguy21598-gif/project-forge/releases/tag/v1.0.0)** · **[Discussions](https://github.com/flyguy21598-gif/project-forge/discussions)**
+**[Live Showcase &amp; Docs](https://flyguy21598-gif.github.io/project-forge/)** · **[v2.0.0 Release](https://github.com/flyguy21598-gif/project-forge/releases/tag/v2.0.0)** · **[Discussions](https://github.com/flyguy21598-gif/project-forge/discussions)**
 
-Inspect any local repository in ~2–3 seconds with **evidence-based AST diagnostics**, **redacted static security analysis**, a **consent-gated pytest testing laboratory**, **7 auto-generated Markdown engineering reports**, **SARIF 2.1.0 / JSON / CSV exports**, and **SQLite run-to-run verification** proving whether issues were actually fixed.
+Inspect any local repository in ~2–3 seconds with **evidence-based Python &amp; TypeScript/JavaScript diagnostics**, **redacted static security analysis + offline OSV CVE importer**, a **consent-gated pytest / Node / Vitest / Jest / Go testing laboratory**, **7 auto-generated Markdown engineering reports**, **SARIF 2.1.0 / JSON / CSV / SVG badge exports**, and **SQLite run-to-run PR Markdown verification** proving whether issues were actually fixed.
 
 > **Completely free forever.** No accounts, no subscriptions, no telemetry, no paid API keys, and no source code ever leaves your machine.
 
@@ -34,14 +34,14 @@ Inspect any local repository in ~2–3 seconds with **evidence-based AST diagnos
 
 ## Why Developers Use PROJECT FORGE
 
-| Need | Typical Ad-Hoc Workflow | PROJECT FORGE |
+| Need | Typical Ad-Hoc Workflow | PROJECT FORGE v2.0 |
 | --- | --- | --- |
-| Full repo inventory, deps, duplication & SHA-256 fingerprint | 4–5 separate scripts | Single pass (`~2s`) |
-| Actionable diagnostics with fix & verification steps | Scattered linter warnings | 6 mandatory evidence fields (`confirmed` vs `static_indicator`) |
-| Safe test execution on unfamiliar repos | Running `pytest` blindly | Static discovery first + explicit consent gate + isolated timeout subprocess + re-run failed only |
-| Static security audit | Raw secret leaks in terminal logs | Redacted evidence, CWE/OWASP tags, offline CVE checks, honest non-pentest disclaimer |
-| Proving fixes actually worked | Manual side-by-side comparison | SQLite history + one-click `Reproduce` + `Compare Runs` delta (resolved / persisting / new) |
-| CI / GitHub Security integration | Custom glue scripts | Native `--fail-on` CI gate + SARIF 2.1.0 export + drop-in `action.yml` |
+| Full repo inventory, deps, duplication & SHA-256 fingerprint | 4–5 separate scripts | Single pass (`~2s`) + transparent 0–100 Health Score & SVG Badge |
+| Actionable Python + JS/TS diagnostics with fix & verification steps | Scattered linter warnings | 6 mandatory evidence fields (`confirmed` vs `static_indicator`) |
+| Safe test execution on unfamiliar repos | Running tests blindly | Static discovery + explicit consent gate + isolated timeout subprocess (`pytest`, `node --test`, Vitest, Jest, Go) + re-run failed only |
+| Static security audit + offline CVE matching | Raw secret leaks / paid SaaS | Redacted evidence, CWE/OWASP tags, 29+ built-in CVEs + offline OSV JSON importer |
+| Proving fixes actually worked | Manual side-by-side comparison | SQLite history + `Reproduce` + `Compare Runs` + one-click GitHub PR Markdown summary |
+| CI / GitHub Security integration | Custom glue scripts | Native `--fail-on` CI gate + SARIF 2.1.0 export + drop-in `action.yml` + `pre-commit` hook |
 
 ---
 
@@ -64,7 +64,7 @@ FORGE_REPOS_DIR=/path/to/your/code docker compose up --build
 ### Option 2: Direct `pip install` from GitHub Releases (CLI + API)
 
 ```bash
-pip install https://github.com/flyguy21598-gif/project-forge/releases/download/v1.0.0/project_forge-1.0.0-py3-none-any.whl
+pip install https://github.com/flyguy21598-gif/project-forge/releases/download/v2.0.0/project_forge-2.0.0-py3-none-any.whl
 forge inspect . --fail-on high --sarif-out forge-results.sarif
 ```
 
@@ -79,22 +79,27 @@ forge inspect . --fail-on high --sarif-out forge-results.sarif
 ### Option 4: CLI Only (Terminal / CI)
 
 ```bash
-# Static inspection + generate 7 Markdown reports + JSON/CSV/SARIF exports
+# Static inspection + generate 7 Markdown reports + JSON/CSV/SARIF/SVG badge
 .venv/bin/forge inspect /path/to/repo --output-dir ./forge-out
 
 # Static inspection + CI quality gate (exits code 2 on critical/high findings)
 .venv/bin/forge inspect /path/to/repo --fail-on high --sarif-out forge.sarif
 
+# Import offline OSV JSON vulnerability advisories into SQLite
+.venv/bin/forge advisories import /path/to/osv-advisories.json
+.venv/bin/forge advisories list
+
 # Inspect AND execute discovered tests with explicit user confirmation
 .venv/bin/forge inspect /path/to/repo --run-tests --confirm-test-execution
 
-# Reproduce a previous run & verify which findings were resolved
+# Reproduce a previous run & output a GitHub PR Markdown comparison comment
 .venv/bin/forge list
 .venv/bin/forge reproduce <RUN_ID>
-.venv/bin/forge compare <BASE_RUN_ID> <TARGET_RUN_ID>
+.venv/bin/forge compare <BASE_RUN_ID> <TARGET_RUN_ID> --markdown-summary
 
-# Export JSON, SARIF 2.1.0, or CSV (diagnostics | security | tests | inventory | operations)
+# Export JSON, SARIF 2.1.0, SVG badge, or CSV (diagnostics | security | tests | inventory | operations)
 .venv/bin/forge export <RUN_ID> --format sarif --out forge.sarif
+.venv/bin/forge export <RUN_ID> --format badge --out health-badge.svg
 .venv/bin/forge export <RUN_ID> --format csv --dataset diagnostics --out diagnostics.csv
 ```
 
@@ -111,7 +116,7 @@ jobs:
       security-events: write
     steps:
       - uses: actions/checkout@v4
-      - uses: flyguy21598-gif/project-forge@v1
+      - uses: flyguy21598-gif/project-forge@v2
         with:
           path: "."
           fail-on: "critical"
@@ -127,7 +132,7 @@ jobs:
 ```yaml
 repos:
   - repo: https://github.com/flyguy21598-gif/project-forge
-    rev: v1.0.0
+    rev: v2.0.0
     hooks:
       - id: project-forge-inspect
 ```

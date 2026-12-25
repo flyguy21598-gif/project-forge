@@ -192,12 +192,12 @@ def _is_test_file(rel_path: str) -> bool:
     parts = norm.split("/")
     name = parts[-1]
     if any(p in {"tests", "test", "__tests__", "spec"} for p in parts[:-1]):
-        if name.endswith((".py", ".ts", ".tsx", ".js", ".jsx", ".go", ".rs")):
+        if name.endswith((".py", ".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs", ".go", ".rs")):
             if name != "__init__.py" and name != "conftest.py":
                 return True
     if re.match(r"^test_.*\.py$", name) or re.match(r"^.*_test\.py$", name):
         return True
-    if re.search(r"\.(test|spec)\.(ts|tsx|js|jsx)$", name):
+    if re.search(r"\.(test|spec)\.(ts|tsx|js|jsx|mjs|cjs)$", name):
         return True
     if name.endswith("_test.go"):
         return True

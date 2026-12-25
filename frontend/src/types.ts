@@ -237,6 +237,19 @@ export interface ExecutionLogEntry {
   message: string;
 }
 
+export interface HealthScoreComponent {
+  category: string;
+  deduction: number;
+  reason: string;
+}
+
+export interface HealthScoreBreakdown {
+  score: number;
+  grade: string;
+  components: HealthScoreComponent[];
+  methodology: string;
+}
+
 export interface RunRecord {
   run_id: string;
   created_at: string;
@@ -254,6 +267,7 @@ export interface RunRecord {
   security_disclaimer: string;
   test_result: TestLabResult;
   time_savings: TimeSavingsReport;
+  health_score?: HealthScoreBreakdown;
   reports: Record<string, GeneratedReport>;
   report_checksums: Record<string, string>;
   execution_log: ExecutionLogEntry[];
@@ -277,6 +291,8 @@ export interface RunSummary {
   tests_errors: number;
   actual_duration_ms: number;
   estimated_saved_minutes: number;
+  health_score?: number;
+  health_grade?: string;
 }
 
 export interface PresetRepo {

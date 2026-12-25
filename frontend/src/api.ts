@@ -112,6 +112,20 @@ export const api = {
     );
   },
 
+  async compareRunsMarkdown(baseRunId: string, targetRunId: string): Promise<string> {
+    const res = await fetch(
+      `/api/compare/markdown?base_run_id=${encodeURIComponent(baseRunId)}&target_run_id=${encodeURIComponent(targetRunId)}`
+    );
+    if (!res.ok) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    return await res.text();
+  },
+
+  badgeSvgUrl(runId: string): string {
+    return `/api/runs/${encodeURIComponent(runId)}/badge.svg`;
+  },
+
   exportJsonUrl(runId: string): string {
     return `/api/runs/${encodeURIComponent(runId)}/export/json`;
   },

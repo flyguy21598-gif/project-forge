@@ -11,6 +11,7 @@ from forge.analyzers.repository import analyze_repository
 from forge.analyzers.security import run_security_inspection
 from forge.config import AnalysisConfig, ManualBaselineConfig
 from forge.logging_config import get_logger
+from forge.metrics.health_score import compute_health_score
 from forge.metrics.time_savings import OperationTracker, recalculate_time_savings
 from forge.models import (
     ExecutionLogEntry,
@@ -106,9 +107,12 @@ class ForgeOrchestrator:
         )
         _log("code_diagnostics", f"Produced {len(diagnostics)} evidence-based diagnostic findings")
 
-        # MODULE D — Security Inspection
+        # MODULE D — Security Inspection (built-in + custom SQLite OSV advisories)
         tracker.start("security_inspection")
-        security_findings = run_security_inspection(inventory, text_cache)
+        custom_advisories = self.store.list_advisories()
+        security_findings = run_security_inspection(
+            inventory, text_cache, custom_advisories=custom_advisories
+        )
         tracker.finish(
             "security_inspection",
             files_examined=inventory.total_files,
@@ -117,7 +121,7 @@ class ForgeOrchestrator:
         )
         _log(
             "security_inspection",
-            f"Produced {len(security_findings)} static security indicators / advisory matches",
+            f"Produced {len(security_findings)} static security indicators / advisory matches (custom OSV advisories loaded: {len(custom_advisories)})",
         )
 
         # MODULE C — Automated Testing Laboratory
@@ -181,6 +185,9 @@ class ForgeOrchestrator:
             results_generated=len(reports) + 1,
         )
         final_time_savings = tracker.build_report()
+        health_score = compute_health_score(
+            inventory, diagnostics, security_findings, test_result
+        )
 
         # Refresh README.md & ENGINEERING_SUMMARY.md with final complete time-savings figures
         if config.generate_reports:
@@ -200,7 +207,10 @@ class ForgeOrchestrator:
 
         has_issues = bool(diagnostics or security_findings or test_result.failed or test_result.errors)
         status = "completed_with_findings" if has_issues else "completed"
-        _log("complete", f"Run {run_id} finished with status={status}")
+        _log(
+            "complete",
+            f"Run {run_id} finished with status={status}, health={health_score.grade} ({health_score.score}/100)",
+        )
 
         record = RunRecord(
             run_id=run_id,
@@ -218,6 +228,7 @@ class ForgeOrchestrator:
             security_findings=security_findings,
             test_result=test_result,
             time_savings=final_time_savings,
+            health_score=health_score,
             reports=reports,
             report_checksums=report_checksums,
             execution_log=logs,
@@ -285,6 +296,9 @@ class ForgeOrchestrator:
             existing.time_savings.model_copy(update={"operations": other_ops}),
             updated_cfg.manual_baseline,
         )
+        updated_health = compute_health_score(
+            existing.inventory, existing.diagnostics, existing.security_findings, test_result
+        )
 
         reports = existing.reports
         if updated_cfg.generate_reports:
@@ -320,6 +334,7 @@ class ForgeOrchestrator:
                 "config_snapshot": updated_cfg,
                 "test_result": test_result,
                 "time_savings": updated_ts,
+                "health_score": updated_health,
                 "reports": reports,
                 "report_checksums": {k: v.sha256 for k, v in reports.items()},
                 "execution_log": logs,

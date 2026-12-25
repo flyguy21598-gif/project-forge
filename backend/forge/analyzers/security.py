@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import ast
 import hashlib
+import json
 import re
 from pathlib import Path
 from typing import Any
@@ -18,12 +19,22 @@ from typing import Any
 from forge.logging_config import get_logger
 from forge.models import (
     SEVERITY_ORDER,
+    AdvisoryRecord,
     RepositoryInventory,
     SecurityFinding,
     Severity,
 )
 
 logger = get_logger("analyzers.security")
+
+OSV_ECOSYSTEM_MAP: dict[str, str] = {
+    "pypi": "python",
+    "python": "python",
+    "npm": "npm",
+    "go": "go",
+    "crates.io": "rust",
+    "rust": "rust",
+}
 
 # Local offline vulnerability advisory database (real published CVEs for common packages).
 # Format: (ecosystem, package_lower): list of (max_vulnerable_version_exclusive, cve, severity, summary)
@@ -100,6 +111,62 @@ LOCAL_VULN_ADVISORIES: dict[tuple[str, str], list[tuple[str, str, Severity, str]
             "FastAPI < 0.109.1 (via python-multipart) vulnerable to ReDoS in Content-Type header parsing.",
         )
     ],
+    ("python", "starlette"): [
+        (
+            "0.40.0",
+            "CVE-2024-47874",
+            Severity.HIGH,
+            "Starlette < 0.40.0 treats multipart/form-data parts without a filename as unbounded memory buffers (DoS).",
+        )
+    ],
+    ("python", "werkzeug"): [
+        (
+            "3.0.3",
+            "CVE-2024-34069",
+            Severity.HIGH,
+            "Werkzeug < 3.0.3 debugger vulnerable to remote code execution via domain/host header bypass.",
+        )
+    ],
+    ("python", "aiohttp"): [
+        (
+            "3.9.4",
+            "CVE-2024-23334",
+            Severity.HIGH,
+            "aiohttp < 3.9.4 static file handler with follow_symlinks=True vulnerable to path traversal.",
+        )
+    ],
+    ("python", "gunicorn"): [
+        (
+            "22.0.0",
+            "CVE-2024-1135",
+            Severity.HIGH,
+            "Gunicorn < 22.0.0 fails to properly validate Transfer-Encoding headers enabling HTTP request smuggling.",
+        )
+    ],
+    ("python", "sqlalchemy"): [
+        (
+            "1.4.49",
+            "CVE-2023-41105",
+            Severity.MEDIUM,
+            "SQLAlchemy < 1.4.49 legacy dialect parameter handling issues in older releases.",
+        )
+    ],
+    ("python", "pyjwt"): [
+        (
+            "2.4.0",
+            "CVE-2022-29217",
+            Severity.HIGH,
+            "PyJWT < 2.4.0 key confusion vulnerability when verifying asymmetric/symmetric algorithms.",
+        )
+    ],
+    ("python", "paramiko"): [
+        (
+            "3.4.0",
+            "CVE-2023-48795",
+            Severity.MEDIUM,
+            "Paramiko < 3.4.0 vulnerable to Terrapin SSH prefix truncation attack.",
+        )
+    ],
     ("npm", "lodash"): [
         (
             "4.17.21",
@@ -130,6 +197,78 @@ LOCAL_VULN_ADVISORIES: dict[tuple[str, str], list[tuple[str, str, Severity, str]
             "CVE-2021-44906",
             Severity.CRITICAL,
             "minimist < 1.2.6 vulnerable to prototype pollution.",
+        )
+    ],
+    ("npm", "jsonwebtoken"): [
+        (
+            "9.0.0",
+            "CVE-2022-23529",
+            Severity.HIGH,
+            "jsonwebtoken < 9.0.0 insecure secretOrPublicKey handling can lead to arbitrary code execution.",
+        )
+    ],
+    ("npm", "next"): [
+        (
+            "14.2.10",
+            "CVE-2024-46982",
+            Severity.HIGH,
+            "Next.js < 14.2.10 cache poisoning vulnerability on SSR/SSG responses.",
+        )
+    ],
+    ("npm", "vite"): [
+        (
+            "5.2.8",
+            "CVE-2024-31207",
+            Severity.MEDIUM,
+            "Vite < 5.2.8 dev server fs.deny bypass on case-insensitive filesystems.",
+        )
+    ],
+    ("npm", "tar"): [
+        (
+            "6.2.1",
+            "CVE-2024-28863",
+            Severity.MEDIUM,
+            "node-tar < 6.2.1 denial of service via unbounded folder depth creation.",
+        )
+    ],
+    ("npm", "semver"): [
+        (
+            "7.5.2",
+            "CVE-2022-25883",
+            Severity.MEDIUM,
+            "semver < 7.5.2 vulnerable to Regular Expression Denial of Service (ReDoS).",
+        )
+    ],
+    ("go", "golang.org/x/net"): [
+        (
+            "0.23.0",
+            "CVE-2023-45288",
+            Severity.HIGH,
+            "golang.org/x/net < v0.23.0 HTTP/2 CONTINUATION flood denial of service.",
+        )
+    ],
+    ("go", "golang.org/x/crypto"): [
+        (
+            "0.17.0",
+            "CVE-2023-48795",
+            Severity.MEDIUM,
+            "golang.org/x/crypto < v0.17.0 vulnerable to Terrapin SSH prefix truncation.",
+        )
+    ],
+    ("go", "github.com/gin-gonic/gin"): [
+        (
+            "1.9.1",
+            "CVE-2023-29401",
+            Severity.MEDIUM,
+            "Gin < v1.9.1 improper sanitization of filename parameters in Context.FileAttachment.",
+        )
+    ],
+    ("rust", "openssl"): [
+        (
+            "0.10.64",
+            "CVE-2024-0727",
+            Severity.MEDIUM,
+            "rust-openssl < 0.10.64 PKCS12 parsing null pointer dereference.",
         )
     ],
 }
@@ -206,20 +345,130 @@ def _parse_version_tuple(version_str: str) -> tuple[int, ...] | None:
 
 
 def _extract_pinned_version(spec: str) -> str | None:
-    """Return pinned or lower-bound version if explicitly specified (==, <=, ~=, ^, ~, exact)."""
+    """Return pinned or lower-bound version if explicitly specified (==, <=, ~=, ^, ~, exact, vX.Y)."""
     s = spec.strip()
     if s.startswith(("==", "<=", "~=", "^", "~")):
-        return s.lstrip("=<~^ ")
-    if re.match(r"^\d+\.\d+", s):
-        return s
+        return s.lstrip("=<~^ v")
+    if re.match(r"^v?\d+\.\d+", s):
+        return s.lstrip("v")
     return None
 
 
-def _check_dependency_advisories(inventory: RepositoryInventory) -> list[SecurityFinding]:
+def _severity_from_osv(entry: dict[str, Any]) -> Severity:
+    db_sev = str(entry.get("database_specific", {}).get("severity", "")).upper()
+    mapping = {
+        "CRITICAL": Severity.CRITICAL,
+        "HIGH": Severity.HIGH,
+        "MODERATE": Severity.MEDIUM,
+        "MEDIUM": Severity.MEDIUM,
+        "LOW": Severity.LOW,
+    }
+    if db_sev in mapping:
+        return mapping[db_sev]
+    # Check CVSS numeric score if present in severity[]
+    for sev_item in entry.get("severity", []) or []:
+        score_str = str(sev_item.get("score", ""))
+        try:
+            score = float(score_str)
+            if score >= 9.0:
+                return Severity.CRITICAL
+            if score >= 7.0:
+                return Severity.HIGH
+            if score >= 4.0:
+                return Severity.MEDIUM
+            return Severity.LOW
+        except ValueError:
+            pass
+    return Severity.HIGH
+
+
+def parse_osv_json_payload(raw_data: dict[str, Any] | list[Any]) -> list[AdvisoryRecord]:
+    """Parse standard OSV JSON object or array of OSV objects into AdvisoryRecords."""
+    entries: list[dict[str, Any]] = []
+    if isinstance(raw_data, list):
+        entries = [e for e in raw_data if isinstance(e, dict)]
+    elif isinstance(raw_data, dict):
+        if "vulns" in raw_data and isinstance(raw_data["vulns"], list):
+            entries = [e for e in raw_data["vulns"] if isinstance(e, dict)]
+        else:
+            entries = [raw_data]
+
+    parsed: list[AdvisoryRecord] = []
+    for entry in entries:
+        osv_id = str(entry.get("id", "")).strip()
+        aliases = [str(a) for a in (entry.get("aliases") or []) if isinstance(a, str)]
+        display_id = next((a for a in aliases if a.startswith("CVE-")), osv_id)
+        if not display_id:
+            continue
+        summary = str(entry.get("summary") or entry.get("details") or f"Advisory {display_id}").strip()[:350]
+        sev = _severity_from_osv(entry)
+
+        for aff in entry.get("affected", []) or []:
+            if not isinstance(aff, dict):
+                continue
+            pkg = aff.get("package", {}) or {}
+            eco_raw = str(pkg.get("ecosystem", "")).strip().lower()
+            eco = OSV_ECOSYSTEM_MAP.get(eco_raw)
+            pkg_name = str(pkg.get("name", "")).strip().lower()
+            if not eco or not pkg_name:
+                continue
+
+            fixed_versions: list[str] = []
+            for rng in aff.get("ranges", []) or []:
+                for ev in (rng.get("events", []) or []):
+                    if isinstance(ev, dict) and ev.get("fixed"):
+                        fixed_versions.append(str(ev["fixed"]).strip())
+            if not fixed_versions:
+                continue
+
+            # Choose highest fixed version if multiple branches exist
+            best_fixed = fixed_versions[-1]
+            parsed.append(
+                AdvisoryRecord(
+                    advisory_id=display_id,
+                    ecosystem=eco,
+                    package_name=pkg_name,
+                    fixed_version=best_fixed,
+                    severity=sev,
+                    summary=summary,
+                    source="osv_import",
+                )
+            )
+    return parsed
+
+
+def load_osv_advisories_from_path(path: str | Path) -> list[AdvisoryRecord]:
+    """Load OSV JSON advisories from a single JSON file or directory of JSON files."""
+    target = Path(path).expanduser().resolve()
+    if not target.exists():
+        raise FileNotFoundError(f"OSV path does not exist: {target}")
+    files = sorted(target.rglob("*.json")) if target.is_dir() else [target]
+    records: list[AdvisoryRecord] = []
+    for f in files:
+        raw = json.loads(f.read_text(encoding="utf-8"))
+        records.extend(parse_osv_json_payload(raw))
+    return records
+
+
+def _check_dependency_advisories(
+    inventory: RepositoryInventory,
+    custom_advisories: list[AdvisoryRecord] | None = None,
+) -> list[SecurityFinding]:
     findings: list[SecurityFinding] = []
+    # Merge built-in + custom SQLite-imported OSV advisories (deduplicated by cve/id)
+    merged: dict[tuple[str, str], list[tuple[str, str, Severity, str, str]]] = {}
+    for key, items in LOCAL_VULN_ADVISORIES.items():
+        merged[key] = [(fv, cve, sev, summary, "builtin") for fv, cve, sev, summary in items]
+
+    for adv in custom_advisories or []:
+        key = (adv.ecosystem.lower(), adv.package_name.lower())
+        bucket = merged.setdefault(key, [])
+        if not any(existing[1] == adv.advisory_id for existing in bucket):
+            bucket.append((adv.fixed_version, adv.advisory_id, adv.severity, adv.summary, adv.source))
+
     for dep in inventory.dependencies:
         key = (dep.ecosystem.lower(), dep.name.lower())
-        advisories = LOCAL_VULN_ADVISORIES.get(key)
+        advisories = merged.get(key)
         if not advisories:
             continue
         pinned = _extract_pinned_version(dep.version_spec)
@@ -228,7 +477,7 @@ def _check_dependency_advisories(inventory: RepositoryInventory) -> list[Securit
         pinned_tuple = _parse_version_tuple(pinned)
         if pinned_tuple is None:
             continue
-        for fixed_ver, cve, sev, summary in advisories:
+        for fixed_ver, cve, sev, summary, source in advisories:
             fixed_tuple = _parse_version_tuple(fixed_ver)
             if fixed_tuple is not None and pinned_tuple < fixed_tuple:
                 findings.append(
@@ -243,8 +492,8 @@ def _check_dependency_advisories(inventory: RepositoryInventory) -> list[Securit
                         file_path=dep.source_file,
                         line_number=1,
                         title=f"Known vulnerable dependency version: `{dep.name}{dep.version_spec}` ({cve})",
-                        explanation=f"{summary} Installed/declared version `{pinned}` is below fixed version `{fixed_ver}`.",
-                        evidence=f"{dep.source_file}: {dep.name} {dep.version_spec} (Advisory: {cve})",
+                        explanation=f"{summary} Installed/declared version `{pinned}` is below fixed version `{fixed_ver}` (source: {source}).",
+                        evidence=f"{dep.source_file}: {dep.name} {dep.version_spec} (Advisory: {cve}, source={source})",
                         reproduction=f"Inspect `{dep.source_file}` for `{dep.name}` and compare against {cve}.",
                         suggested_fix=f"Upgrade `{dep.name}` to version `>={fixed_ver}` in `{dep.source_file}` and re-run tests.",
                         verification_method=f"Verify `{dep.name}` version is `>={fixed_ver}` and re-run security inspection.",
@@ -793,10 +1042,11 @@ def _check_python_ast_security(
 def run_security_inspection(
     inventory: RepositoryInventory,
     text_cache: dict[str, str],
+    custom_advisories: list[AdvisoryRecord] | None = None,
 ) -> list[SecurityFinding]:
     """Execute MODULE D Static Security Inspection and return sorted findings."""
     findings: list[SecurityFinding] = []
-    findings.extend(_check_dependency_advisories(inventory))
+    findings.extend(_check_dependency_advisories(inventory, custom_advisories=custom_advisories))
 
     for f in inventory.files:
         if f.is_binary:

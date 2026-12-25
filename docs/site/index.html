@@ -240,10 +240,10 @@
           <a class="btn btn-primary" href="https://github.com/flyguy21598-gif/project-forge">
             View on GitHub
           </a>
-          <a class="btn btn-ghost" href="https://github.com/flyguy21598-gif/project-forge/releases/tag/v1.0.0">
-            Download v1.0.0 Release
+          <a class="btn btn-ghost" href="https://github.com/flyguy21598-gif/project-forge/releases/tag/v2.0.0">
+            Download v2.0.0 Release
           </a>
-          <a class="btn btn-ghost" href="#quickstart">30-Second Quick Start</a>
+          <a class="btn btn-ghost" href="#live-reports">Inspect Live CI Reports</a>
         </div>
       </div>
     </header>
@@ -264,9 +264,9 @@
           <pre id="code-local" style="display:none">git clone https://github.com/flyguy21598-gif/project-forge.git
 cd project-forge
 ./start.sh</pre>
-          <pre id="code-pip" style="display:none">pip install https://github.com/flyguy21598-gif/project-forge/releases/download/v1.0.0/project_forge-1.0.0-py3-none-any.whl
+          <pre id="code-pip" style="display:none">pip install https://github.com/flyguy21598-gif/project-forge/releases/download/v2.0.0/project_forge-2.0.0-py3-none-any.whl
 forge inspect . --fail-on high --sarif-out forge-results.sarif</pre>
-          <pre id="code-action" style="display:none">- uses: flyguy21598-gif/project-forge@v1
+          <pre id="code-action" style="display:none">- uses: flyguy21598-gif/project-forge@v2
   with:
     path: "."
     fail-on: "critical"
@@ -277,13 +277,16 @@ forge inspect . --fail-on high --sarif-out forge-results.sarif</pre>
     sarif_file: forge-results.sarif</pre>
           <pre id="code-precommit" style="display:none">repos:
   - repo: https://github.com/flyguy21598-gif/project-forge
-    rev: v1.0.0
+    rev: v2.0.0
     hooks:
       - id: project-forge-inspect</pre>
         </section>
 
         <section id="live-reports" class="section">
-          <h2>Live CI-Generated Sample Reports (Updated Automatically)</h2>
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:8px">
+            <h2 style="margin:0">Live CI-Generated Sample Reports (Updated Automatically)</h2>
+            <img src="sample-reports/health-badge.svg" alt="Validation Fixture Health Badge" style="height:22px" onerror="this.style.display='none'" />
+          </div>
           <p style="color:var(--muted);margin-top:0">
             Generated live by GitHub Actions running <code>forge inspect ./validation_fixture --run-tests --confirm-test-execution</code>:
           </p>

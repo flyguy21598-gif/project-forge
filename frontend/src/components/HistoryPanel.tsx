@@ -22,6 +22,8 @@ export const HistoryPanel: React.FC<HistoryPanelProps> = ({
   const [baseId, setBaseId] = useState<string>(runs[1]?.run_id || runs[0]?.run_id || '');
   const [targetId, setTargetId] = useState<string>(runs[0]?.run_id || '');
   const [comparison, setComparison] = useState<RunComparison | null>(null);
+  const [markdownSummary, setMarkdownSummary] = useState<string>('');
+  const [showMarkdown, setShowMarkdown] = useState<boolean>(false);
   const [cmpError, setCmpError] = useState<string | null>(null);
   const [comparing, setComparing] = useState(false);
 
@@ -29,9 +31,14 @@ export const HistoryPanel: React.FC<HistoryPanelProps> = ({
     if (!baseId || !targetId) return;
     setComparing(true);
     setCmpError(null);
+    setShowMarkdown(false);
     try {
-      const res = await api.compareRuns(baseId, targetId);
+      const [res, md] = await Promise.all([
+        api.compareRuns(baseId, targetId),
+        api.compareRunsMarkdown(baseId, targetId),
+      ]);
       setComparison(res);
+      setMarkdownSummary(md);
     } catch (err) {
       setCmpError(err instanceof Error ? err.message : 'Comparison failed');
     } finally {
@@ -139,6 +146,30 @@ export const HistoryPanel: React.FC<HistoryPanelProps> = ({
                 </div>
               </div>
             </div>
+
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+              <button
+                id="toggle-pr-markdown-btn"
+                type="button"
+                className="btn btn-sm"
+                onClick={() => setShowMarkdown((s) => !s)}
+              >
+                {showMarkdown ? 'Hide GitHub PR Markdown Summary' : 'Show GitHub PR Markdown Summary'}
+              </button>
+              {markdownSummary && (
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  onClick={() => navigator.clipboard?.writeText(markdownSummary)}
+                >
+                  Copy PR Markdown
+                </button>
+              )}
+            </div>
+
+            {showMarkdown && markdownSummary && (
+              <pre className="code-block">{markdownSummary}</pre>
+            )}
 
             {comparison.environmental_differences.length > 0 && (
               <div className="banner banner-warn">

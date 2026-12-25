@@ -1,4 +1,5 @@
 import React from 'react';
+import { api } from '../api';
 import type { RunRecord } from '../types';
 
 const LANG_COLORS = [
@@ -16,7 +17,7 @@ interface OverviewPanelProps {
 }
 
 export const OverviewPanel: React.FC<OverviewPanelProps> = ({ run, onNavigateTab }) => {
-  const { inventory, diagnostics, security_findings, test_result, time_savings } = run;
+  const { inventory, diagnostics, security_findings, test_result, time_savings, health_score } = run;
   const criticalHighDiag = diagnostics.filter(
     (d) => d.severity === 'critical' || d.severity === 'high'
   ).length;
@@ -28,6 +29,22 @@ export const OverviewPanel: React.FC<OverviewPanelProps> = ({ run, onNavigateTab
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
       {/* KPI Strip */}
       <div className="kpi-grid">
+        {health_score && (
+          <div className="kpi-card">
+            <div className="kpi-label">Engineering Health</div>
+            <div className="kpi-value">
+              {health_score.grade} · {health_score.score}
+            </div>
+            <div className="kpi-sub" style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '8px' }}>
+              <img
+                src={api.badgeSvgUrl(run.run_id)}
+                alt={`Health ${health_score.grade}`}
+                style={{ height: '20px' }}
+              />
+            </div>
+          </div>
+        )}
+
         <div className="kpi-card">
           <div className="kpi-label">Repository Scope</div>
           <div className="kpi-value">{inventory.total_files}</div>

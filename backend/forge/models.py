@@ -221,6 +221,36 @@ class SecurityFinding(BaseModel):
     verification_method: str
 
 
+class AdvisoryRecord(BaseModel):
+    """Offline vulnerability advisory record (built-in or imported from OSV JSON)."""
+
+    advisory_id: str
+    ecosystem: str  # python, npm, go, rust
+    package_name: str
+    fixed_version: str
+    severity: Severity = Severity.HIGH
+    summary: str
+    source: str = "osv_import"
+
+
+class HealthScoreComponent(BaseModel):
+    category: str
+    deduction: float
+    reason: str
+
+
+class HealthScoreBreakdown(BaseModel):
+    """Transparent, evidence-based 0-100 engineering health score and letter grade."""
+
+    score: int = 100
+    grade: str = "A+"
+    components: list[HealthScoreComponent] = Field(default_factory=list)
+    methodology: str = (
+        "Starts at 100 and applies capped transparent deductions for confirmed syntax/config/import "
+        "defects, security findings by severity, failing executed tests, code duplication, and missing core docs."
+    )
+
+
 # ---------------------------------------------------------------------------
 # MODULE E — Engineering Time Savings
 # ---------------------------------------------------------------------------
@@ -305,6 +335,8 @@ class RunSummary(BaseModel):
     tests_errors: int = 0
     actual_duration_ms: float = 0.0
     estimated_saved_minutes: float = 0.0
+    health_score: int = 100
+    health_grade: str = "A+"
 
 
 class RunRecord(BaseModel):
@@ -331,6 +363,7 @@ class RunRecord(BaseModel):
     )
     test_result: TestLabResult
     time_savings: TimeSavingsReport
+    health_score: HealthScoreBreakdown = Field(default_factory=HealthScoreBreakdown)
     reports: dict[str, GeneratedReport] = Field(default_factory=dict)
     report_checksums: dict[str, str] = Field(default_factory=dict)
     execution_log: list[ExecutionLogEntry] = Field(default_factory=list)

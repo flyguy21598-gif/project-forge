@@ -13,9 +13,17 @@ from forge import __app_name__, __version__
 from forge.api.app import create_app
 from forge.config import AnalysisConfig, AppSettings, load_analysis_config
 from forge.engine.orchestrator import ForgeOrchestrator
+from datetime import datetime, timezone
+from forge.analyzers.security import LOCAL_VULN_ADVISORIES, load_osv_advisories_from_path
 from forge.logging_config import configure_logging
+from forge.metrics.health_score import render_health_badge_svg
 from forge.models import SEVERITY_ORDER
-from forge.reporting.exporter import export_run_csv, export_run_json, export_run_sarif
+from forge.reporting.exporter import (
+    export_run_csv,
+    export_run_json,
+    export_run_sarif,
+    format_comparison_markdown,
+)
 from forge.storage.sqlite_store import ForgeStore
 
 
@@ -46,7 +54,7 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Explicitly confirm execution of local repository test code",
     )
-    p_inspect.add_argument("--output-dir", type=str, default=None, help="Write generated reports & JSON/CSV/SARIF exports to directory")
+    p_inspect.add_argument("--output-dir", type=str, default=None, help="Write generated reports & JSON/CSV/SARIF/SVG exports to directory")
     p_inspect.add_argument("--sarif-out", type=str, default=None, help="Write SARIF 2.1.0 report directly to this file path")
     p_inspect.add_argument(
         "--fail-on",
@@ -70,17 +78,30 @@ def _build_parser() -> argparse.ArgumentParser:
     p_cmp.add_argument("base_run_id", type=str)
     p_cmp.add_argument("target_run_id", type=str)
     p_cmp.add_argument("--json", dest="print_json", action="store_true")
+    p_cmp.add_argument(
+        "--markdown-summary",
+        action="store_true",
+        help="Output a GitHub-Flavored Markdown pull request comparison table",
+    )
 
     # export
-    p_exp = sub.add_parser("export", help="Export a persisted run as JSON, CSV, or SARIF 2.1.0")
+    p_exp = sub.add_parser("export", help="Export a persisted run as JSON, CSV, SARIF 2.1.0, or SVG badge")
     p_exp.add_argument("run_id", type=str)
-    p_exp.add_argument("--format", choices=["json", "csv", "sarif"], default="json")
+    p_exp.add_argument("--format", choices=["json", "csv", "sarif", "badge"], default="json")
     p_exp.add_argument(
         "--dataset",
         choices=["diagnostics", "security", "tests", "inventory", "operations"],
         default="diagnostics",
     )
     p_exp.add_argument("--out", type=str, default=None, help="Output file path (prints to stdout if omitted)")
+
+    # advisories (Issue #1: offline OSV importer)
+    p_adv = sub.add_parser("advisories", help="Manage offline OSV vulnerability advisories stored in SQLite")
+    adv_sub = p_adv.add_subparsers(dest="advisories_command", required=True)
+    p_adv_imp = adv_sub.add_parser("import", help="Import an OSV JSON file or directory of OSV JSON files")
+    p_adv_imp.add_argument("osv_path", type=str, help="Path to OSV JSON file or directory")
+    adv_sub.add_parser("list", help="List built-in and custom imported advisories")
+    adv_sub.add_parser("clear", help="Remove all custom imported advisories")
 
     return parser
 
@@ -91,6 +112,9 @@ def _write_run_outputs(run, output_dir: Path) -> None:
         (output_dir / filename).write_text(report.content, encoding="utf-8")
     (output_dir / f"{run.run_id}.json").write_text(export_run_json(run), encoding="utf-8")
     (output_dir / f"{run.run_id}.sarif").write_text(export_run_sarif(run), encoding="utf-8")
+    (output_dir / "health-badge.svg").write_text(
+        render_health_badge_svg(run.health_score), encoding="utf-8"
+    )
     for ds in ("diagnostics", "security", "tests", "inventory", "operations"):
         (output_dir / f"{run.run_id}_{ds}.csv").write_text(
             export_run_csv(run, dataset=ds), encoding="utf-8"
@@ -131,6 +155,25 @@ def main(argv: list[str] | None = None) -> int:
     store = ForgeStore(settings.resolved_db_path())
     orchestrator = ForgeOrchestrator(store)
 
+    if args.command == "advisories":
+        if args.advisories_command == "import":
+            records = load_osv_advisories_from_path(args.osv_path)
+            count = store.upsert_advisories(records, datetime.now(timezone.utc).isoformat())
+            print(f"Imported {count} offline OSV advisory record(s) into {store.db_path}")
+            return 0
+        if args.advisories_command == "list":
+            custom = store.list_advisories()
+            builtin_total = sum(len(v) for v in LOCAL_VULN_ADVISORIES.values())
+            print(f"Built-in curated advisories: {builtin_total}")
+            print(f"Custom imported OSV advisories: {len(custom)}")
+            for a in custom:
+                print(f"  - [{a.ecosystem}] {a.package_name} < {a.fixed_version} ({a.advisory_id}, {a.severity.value})")
+            return 0
+        if args.advisories_command == "clear":
+            deleted = store.clear_advisories()
+            print(f"Cleared {deleted} custom imported advisory record(s).")
+            return 0
+
     if args.command == "inspect":
         cfg: AnalysisConfig = load_analysis_config(args.config)
         if args.run_tests:
@@ -152,6 +195,7 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Run ID:            {run.run_id}")
             print(f"Repository:        {run.repo_name} ({run.repo_path})")
             print(f"Fingerprint:       {run.project_fingerprint}")
+            print(f"Health Score:      {run.health_score.grade} ({run.health_score.score}/100)")
             print(f"Files / Lines:     {run.inventory.total_files} files / {run.inventory.total_lines} lines")
             print(f"Diagnostics:       {len(run.diagnostics)} findings")
             print(f"Security:          {len(run.security_findings)} findings")
@@ -186,8 +230,9 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         for r in runs:
             print(
-                f"{r.run_id} | {r.created_at} | {r.repo_name} | diag={r.diagnostic_count} | "
-                f"sec={r.security_count} | tests={'YES' if r.tests_executed else 'NO'} "
+                f"{r.run_id} | {r.created_at} | {r.repo_name} | {r.health_grade}({r.health_score}) | "
+                f"diag={r.diagnostic_count} | sec={r.security_count} | "
+                f"tests={'YES' if r.tests_executed else 'NO'} "
                 f"({r.tests_passed}P/{r.tests_failed}F/{r.tests_errors}E) | saved={r.estimated_saved_minutes:.1f}m"
             )
         return 0
@@ -201,7 +246,9 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "compare":
         cmp = orchestrator.compare_runs(args.base_run_id, args.target_run_id)
-        if args.print_json:
+        if args.markdown_summary:
+            print(format_comparison_markdown(cmp))
+        elif args.print_json:
             print(json.dumps(cmp.model_dump(mode="json"), indent=2))
         else:
             print(f"Comparison: {cmp.base_run_id} -> {cmp.target_run_id}")
@@ -230,6 +277,8 @@ def main(argv: list[str] | None = None) -> int:
             output = export_run_json(run)
         elif args.format == "sarif":
             output = export_run_sarif(run)
+        elif args.format == "badge":
+            output = render_health_badge_svg(run.health_score)
         else:
             output = export_run_csv(run, dataset=args.dataset)
         if args.out:

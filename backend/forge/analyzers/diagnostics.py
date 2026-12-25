@@ -1227,7 +1227,9 @@ def run_code_diagnostics(
     text_cache: dict[str, str],
     config: AnalysisConfig,
 ) -> list[DiagnosticFinding]:
-    """Execute MODULE B Automated Code Diagnostics and return sorted evidence-based findings."""
+    """Execute MODULE B Automated Code Diagnostics (Python + JS/TS + Configs) and return sorted findings."""
+    from forge.analyzers.js_diagnostics import run_js_ts_diagnostics
+
     findings: list[DiagnosticFinding] = []
 
     findings.extend(_check_config_files(inventory, text_cache))
@@ -1235,6 +1237,7 @@ def run_code_diagnostics(
     findings.extend(_check_duplication_findings(inventory))
     ast_findings, cov_info = _check_python_ast_diagnostics(inventory, text_cache, config)
     findings.extend(ast_findings)
+    findings.extend(run_js_ts_diagnostics(inventory, text_cache))
     findings.extend(
         _check_test_coverage_gaps(inventory, text_cache, cov_info["test_imported_stems"])
     )

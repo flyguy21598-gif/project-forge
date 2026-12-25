@@ -325,6 +325,16 @@ def create_app(
             headers={"Content-Disposition": f'attachment; filename="{run_id}_{dataset}.csv"'},
         )
 
+    @app.get("/api/runs/{run_id}/badge.svg")
+    def run_badge_svg(run_id: str) -> Response:
+        run = store.get_run(run_id)
+        if run is None:
+            raise HTTPException(status_code=404, detail=f"Run not found: {run_id}")
+        from forge.metrics.health_score import render_health_badge_svg
+
+        svg = render_health_badge_svg(run.health_score)
+        return Response(content=svg, media_type="image/svg+xml")
+
     @app.get("/api/compare", response_model=RunComparison)
     def compare_runs_endpoint(
         base_run_id: str = Query(..., min_length=1),
@@ -334,6 +344,51 @@ def create_app(
             return orchestrator.compare_runs(base_run_id, target_run_id)
         except KeyError as exc:
             raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+    @app.get("/api/compare/markdown")
+    def compare_runs_markdown_endpoint(
+        base_run_id: str = Query(..., min_length=1),
+        target_run_id: str = Query(..., min_length=1),
+    ) -> Response:
+        from forge.reporting.exporter import format_comparison_markdown
+
+        try:
+            cmp = orchestrator.compare_runs(base_run_id, target_run_id)
+        except KeyError as exc:
+            raise HTTPException(status_code=404, detail=str(exc)) from exc
+        return PlainTextResponse(content=format_comparison_markdown(cmp), media_type="text/markdown")
+
+    @app.get("/api/advisories")
+    def list_advisories_endpoint(ecosystem: str | None = Query(default=None)) -> dict[str, Any]:
+        from forge.analyzers.security import LOCAL_VULN_ADVISORIES
+
+        custom = store.list_advisories(ecosystem=ecosystem)
+        builtin_count = sum(
+            len(v) for (eco, _), v in LOCAL_VULN_ADVISORIES.items() if not ecosystem or eco == ecosystem.lower()
+        )
+        return {
+            "builtin_count": builtin_count,
+            "custom_count": len(custom),
+            "custom_advisories": [a.model_dump(mode="json") for a in custom],
+        }
+
+    @app.post("/api/advisories/import")
+    def import_advisories_endpoint(payload: dict[str, Any] | list[Any]) -> dict[str, Any]:
+        from forge.analyzers.security import parse_osv_json_payload
+
+        records = parse_osv_json_payload(payload)
+        if not records:
+            raise HTTPException(
+                status_code=400,
+                detail="No valid OSV advisory entries with fixed versions found in JSON payload.",
+            )
+        count = store.upsert_advisories(records, datetime.now(timezone.utc).isoformat())
+        return {"imported": count, "advisories": [r.model_dump(mode="json") for r in records]}
+
+    @app.delete("/api/advisories")
+    def clear_advisories_endpoint() -> dict[str, Any]:
+        deleted = store.clear_advisories()
+        return {"deleted": deleted}
 
     # Serve built React SPA if present
     dist_dir = frontend_dist_dir or (Path(__file__).resolve().parents[3] / "frontend" / "dist")
