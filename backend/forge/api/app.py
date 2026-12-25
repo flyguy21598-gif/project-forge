@@ -5,6 +5,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
@@ -17,7 +18,7 @@ from forge.config import AnalysisConfig, AppSettings, ManualBaselineConfig
 from forge.engine.orchestrator import ForgeOrchestrator
 from forge.logging_config import configure_logging, get_logger
 from forge.models import RunComparison, RunRecord, RunSummary
-from forge.reporting.exporter import export_run_csv, export_run_json
+from forge.reporting.exporter import export_run_csv, export_run_html, export_run_json
 from forge.storage.sqlite_store import ForgeStore
 
 logger = get_logger("api")
@@ -288,6 +289,17 @@ def create_app(
             content=payload,
             media_type="application/json",
             headers={"Content-Disposition": f'attachment; filename="{run_id}.json"'},
+        )
+
+    @app.get("/api/runs/{run_id}/export/html")
+    def export_html_endpoint(run_id: str) -> Response:
+        run = store.get_run(run_id)
+        if run is None:
+            raise HTTPException(status_code=404, detail=f"Run not found: {run_id}")
+        return Response(
+            content=export_run_html(run),
+            media_type="text/html",
+            headers={"Content-Disposition": f'attachment; filename="{quote(run_id, safe="")}.html"'},
         )
 
     @app.get("/api/runs/{run_id}/export/sarif")

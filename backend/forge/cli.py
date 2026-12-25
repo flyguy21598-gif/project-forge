@@ -20,6 +20,7 @@ from forge.metrics.health_score import render_health_badge_svg
 from forge.models import SEVERITY_ORDER
 from forge.reporting.exporter import (
     export_run_csv,
+    export_run_html,
     export_run_json,
     export_run_sarif,
     format_comparison_markdown,
@@ -85,9 +86,9 @@ def _build_parser() -> argparse.ArgumentParser:
     )
 
     # export
-    p_exp = sub.add_parser("export", help="Export a persisted run as JSON, CSV, SARIF 2.1.0, or SVG badge")
+    p_exp = sub.add_parser("export", help="Export a persisted run as JSON, CSV, SARIF 2.1.0, HTML, or SVG badge")
     p_exp.add_argument("run_id", type=str)
-    p_exp.add_argument("--format", choices=["json", "csv", "sarif", "badge"], default="json")
+    p_exp.add_argument("--format", choices=["json", "csv", "sarif", "html", "badge"], default="json")
     p_exp.add_argument(
         "--dataset",
         choices=["diagnostics", "security", "tests", "inventory", "operations"],
@@ -277,6 +278,8 @@ def main(argv: list[str] | None = None) -> int:
             output = export_run_json(run)
         elif args.format == "sarif":
             output = export_run_sarif(run)
+        elif args.format == "html":
+            output = export_run_html(run)
         elif args.format == "badge":
             output = render_health_badge_svg(run.health_score)
         else:
