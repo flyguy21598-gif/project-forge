@@ -16,9 +16,11 @@ import shutil
 import socket
 import subprocess
 import sys
+from html import escape
 from typing import Any
 
 from forge import __version__
+from forge.metrics.health_score import render_health_badge_svg
 from forge.models import (
     EnvironmentDiff,
     FindingDelta,
@@ -256,6 +258,111 @@ def export_run_csv(run: RunRecord, dataset: str = "diagnostics") -> str:
         )
 
     return buf.getvalue()
+
+
+def _html_summary_table(headers: list[str], rows: list[list[Any]]) -> str:
+    """Render a static table, escaping every value as text."""
+    head = "".join(f'<th scope="col">{escape(value)}</th>' for value in headers)
+    body = "".join(
+        "<tr>" + "".join(f"<td>{escape(str(value) if value is not None else '')}</td>" for value in row) + "</tr>"
+        for row in rows
+    )
+    if not body:
+        body = f'<tr><td colspan="{len(headers)}">No entries recorded.</td></tr>'
+    return f"<table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>"
+
+
+def export_run_html(run: RunRecord) -> str:
+    """Export a concise, offline HTML summary of a persisted run.
+
+    This deliberately excludes raw source evidence, test output, logs, and
+    environment metadata. No JavaScript, external assets, or target execution
+    is needed to view the report.
+    """
+    diagnostics = _html_summary_table(
+        ["ID", "Severity", "Evidence status", "File", "Line", "Finding"],
+        [
+            [d.finding_id, d.severity.value, d.evidence_status, d.file_path, d.line_number, d.title]
+            for d in run.diagnostics
+        ],
+    )
+    security = _html_summary_table(
+        ["ID", "Severity", "Classification", "File", "Line", "Indicator", "CWE", "OWASP"],
+        [
+            [s.finding_id, s.severity.value, s.classification, s.file_path,
+             s.line_number, s.title, s.cwe, s.owasp]
+            for s in run.security_findings
+        ],
+    )
+    tests = _html_summary_table(
+        ["Name", "File", "Status", "Duration (ms)", "Failure category"],
+        [
+            [t.name, t.file_path, t.status, t.duration_ms, t.failure_category]
+            for t in run.test_result.test_cases
+        ],
+    )
+    test_result = run.test_result
+    if not test_result.executed:
+        test_summary = "Tests not run."
+    else:
+        test_summary = (
+            f"Test execution {'timed out' if test_result.timed_out else 'recorded'}. "
+            f"Passed: {test_result.passed}; failed: {test_result.failed}; "
+            f"errors: {test_result.errors}; skipped: {test_result.skipped}."
+        )
+
+    savings = _html_summary_table(
+        ["Operation", "Duration (ms)", "Files examined", "Findings produced", "Tests executed",
+         "Results generated", "Manual baseline (min)", "Estimated saved (min)"],
+        [
+            [op.operation_name, op.duration_ms, op.files_examined, op.findings_produced,
+             op.tests_executed, op.results_generated, op.manual_baseline_minutes, op.estimated_saved_minutes]
+            for op in run.time_savings.operations
+        ],
+    )
+    totals = run.time_savings
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROJECT FORGE report</title>
+<style>
+body {{ font: 16px system-ui, sans-serif; color: #172033; background: #fff;
+        max-width: 90rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }}
+h1, h2 {{ line-height: 1.2; }}
+table {{ border-collapse: collapse; width: 100%; margin-bottom: 1.5rem; }}
+th, td {{ border: 1px solid #d5dce5; padding: .5rem; text-align: left;
+          overflow-wrap: anywhere; vertical-align: top; }}
+th {{ background: #f0f3f8; }}
+.table-wrap {{ overflow-x: auto; }}
+</style>
+</head>
+<body>
+<h1>PROJECT FORGE report</h1>
+<p>Offline summary for {escape(run.repo_name)}. Run {escape(run.run_id)}.
+Status: {escape(run.status)}.</p>
+<h2>Health score</h2>
+{render_health_badge_svg(run.health_score)}
+<h2>Diagnostics</h2>
+<div class="table-wrap">{diagnostics}</div>
+<h2>Security indicators</h2>
+<p>Static inspection and local advisory matches are indicators, not a penetration test.</p>
+<div class="table-wrap">{security}</div>
+<h2>Test results</h2>
+<p>{escape(test_summary)}</p>
+<div class="table-wrap">{tests}</div>
+<h2>Time savings</h2>
+<p>Measured duration: {escape(str(totals.total_actual_ms))} ms.
+Estimated manual baseline: {escape(str(totals.total_manual_baseline_minutes))} minutes.
+Estimated time saved: {escape(str(totals.estimated_time_saved_minutes))} minutes.</p>
+<p>Time savings are estimates based on a configurable manual baseline, not measured manual effort.</p>
+<div class="table-wrap">{savings}</div>
+<p>This concise summary omits raw evidence, output, logs, and environment details.
+Use the existing export formats for further details.</p>
+</body>
+</html>
+"""
 
 
 def _sarif_level(severity: str) -> str:

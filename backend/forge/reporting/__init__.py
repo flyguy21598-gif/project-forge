@@ -5,6 +5,7 @@ from forge.reporting.exporter import (
     capture_tool_environment,
     compare_run_records,
     export_run_csv,
+    export_run_html,
     export_run_json,
     export_run_sarif,
 )
@@ -14,6 +15,7 @@ __all__ = [
     "capture_tool_environment",
     "compare_run_records",
     "export_run_csv",
+    "export_run_html",
     "export_run_json",
     "export_run_sarif",
 ]
