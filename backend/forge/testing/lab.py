@@ -147,6 +147,11 @@ def discover_tests(
         f for f in inventory.files if f.is_test and f.language in {"TypeScript", "JavaScript"}
     ]
     go_tests = [f for f in inventory.files if f.is_test and f.language == "Go"]
+    rust_files = [
+        f
+        for f in inventory.files
+        if f.language == "Rust" and (f.is_test or "#[test]" in text_cache.get(f.path, ""))
+    ]
 
     if py_tests:
         uses_pytest = any(
@@ -179,6 +184,14 @@ def discover_tests(
                 re.findall(r"^func\s+Test[A-Z0-9_]*\s*\(", text_cache.get(f.path, ""), re.M)
             )
 
+    if rust_files:
+        discovered_frameworks.append("cargo test")
+        for f in rust_files:
+            test_files.append(f.path)
+            discovered_count += max(
+                1, len(re.findall(r"#\[(?:tokio::)?test\]", text_cache.get(f.path, "")))
+            )
+
     recs = _generate_missing_test_recommendations(inventory, text_cache)
 
     return TestLabResult(
@@ -209,6 +222,8 @@ def _categorize_failure(message: str, traceback_text: str) -> str:
         return "type_or_value_error"
     if (
         "AssertionError" in combined
+        or "assertion failed" in combined.lower()
+        or "assertion `" in combined.lower()
         or message.lstrip().startswith("assert ")
         or "E   assert " in traceback_text
     ):
@@ -394,6 +409,7 @@ def execute_test_suite(
         f for f in result.discovered_test_files if f.endswith((".ts", ".tsx", ".js", ".jsx", ".mjs", ".cjs"))
     ]
     go_tests = [f for f in result.discovered_test_files if f.endswith("_test.go")]
+    rust_tests = [f for f in result.discovered_test_files if f.endswith(".rs")]
 
     if py_tests:
         return _execute_pytest(root, result, config)
@@ -401,6 +417,8 @@ def execute_test_suite(
         return _execute_js_tests(root, result, config)
     if go_tests and shutil.which("go"):
         return _execute_go_tests(root, result, config)
+    if rust_tests and shutil.which("cargo"):
+        return _execute_cargo_tests(root, result, config)
 
     result.executed = False
     result.stderr = f"No supported local test runner available for frameworks: {result.discovered_frameworks}"
@@ -763,6 +781,99 @@ def _execute_go_tests(
         result.stdout = proc.stdout[-25000:]
         result.stderr = proc.stderr[-15000:]
         cases = parse_go_test_json(proc.stdout)
+        if cases:
+            return _finalize_cases(result, cases)
+        if proc.returncode != 0:
+            result.errors = 1
+            result.failure_categories = {_categorize_failure(proc.stdout, proc.stderr): 1}
+    except subprocess.TimeoutExpired:
+        result.executed = True
+        result.timed_out = True
+        result.return_code = -1
+        result.duration_ms = round((time.perf_counter() - start) * 1000.0, 2)
+        result.errors = 1
+        result.failure_categories = {"timeout": 1}
+    return result
+
+
+def parse_cargo_test_output(stdout: str) -> list[TestCaseResult]:
+    """Parse standard `cargo test` output (and nightly JSON events if present) into TestCaseResults."""
+    cases: list[TestCaseResult] = []
+    # Support cargo JSON events if emitted
+    for raw in stdout.splitlines():
+        s = raw.strip()
+        if s.startswith("{") and '"type":"test"' in s.replace(" ", ""):
+            try:
+                ev = json.loads(s)
+                if ev.get("type") == "test" and ev.get("event") in {"ok", "failed", "ignored"}:
+                    name = str(ev.get("name", "unnamed"))
+                    status = (
+                        "passed"
+                        if ev["event"] == "ok"
+                        else ("skipped" if ev["event"] == "ignored" else "failed")
+                    )
+                    tb = str(ev.get("stdout", ""))
+                    cases.append(
+                        TestCaseResult(
+                            node_id=f"cargo::{name}",
+                            name=name,
+                            file_path="",
+                            status=status,
+                            duration_ms=round(float(ev.get("exec_time", 0.0) or 0.0) * 1000.0, 2),
+                            failure_category=_categorize_failure(tb, tb) if status == "failed" else None,
+                            message=tb.splitlines()[0][:500] if tb else "",
+                            traceback=tb[:3000],
+                        )
+                    )
+            except json.JSONDecodeError:
+                pass
+    if cases:
+        return cases
+
+    # Standard stable `cargo test` line format: `test module::test_name ... ok|FAILED|ignored`
+    for m in re.finditer(r"^test\s+([^\s]+)\s+\.\.\.\s+(ok|FAILED|ignored)\s*$", stdout, re.M):
+        name, outcome = m.group(1), m.group(2)
+        status = "passed" if outcome == "ok" else ("skipped" if outcome == "ignored" else "failed")
+        cases.append(
+            TestCaseResult(
+                node_id=f"cargo::{name}",
+                name=name,
+                file_path="",
+                status=status,
+                failure_category="assertion_failure" if status == "failed" else None,
+                message="" if status == "passed" else f"Rust test {outcome}: {name}",
+            )
+        )
+    return cases
+
+
+def _execute_cargo_tests(
+    root: Path, result: TestLabResult, config: AnalysisConfig
+) -> TestLabResult:
+    cmd = ["cargo", "test", "--", "--nocapture"]
+    if config.selected_test_node_ids:
+        names = [nid.split("::", 1)[-1] for nid in config.selected_test_node_ids]
+        cmd = ["cargo", "test", *names]
+    result.framework_used = "cargo test"
+    result.command = cmd
+    result.executed_at = datetime.now(timezone.utc).isoformat()
+    start = time.perf_counter()
+    try:
+        proc = subprocess.run(
+            cmd,
+            cwd=str(root),
+            capture_output=True,
+            text=True,
+            timeout=config.test_timeout_seconds,
+            shell=False,
+        )
+        elapsed_ms = (time.perf_counter() - start) * 1000.0
+        result.executed = True
+        result.return_code = proc.returncode
+        result.duration_ms = round(elapsed_ms, 2)
+        result.stdout = proc.stdout[-25000:]
+        result.stderr = proc.stderr[-15000:]
+        cases = parse_cargo_test_output(proc.stdout)
         if cases:
             return _finalize_cases(result, cases)
         if proc.returncode != 0:

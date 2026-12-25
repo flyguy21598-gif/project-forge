@@ -134,6 +134,10 @@ export const api = {
     return `/api/runs/${encodeURIComponent(runId)}/export/sarif`;
   },
 
+  exportHtmlUrl(runId: string, download = true): string {
+    return `/api/runs/${encodeURIComponent(runId)}/export/html?download=${download ? 'true' : 'false'}`;
+  },
+
   exportCsvUrl(
     runId: string,
     dataset: 'diagnostics' | 'security' | 'tests' | 'inventory' | 'operations'

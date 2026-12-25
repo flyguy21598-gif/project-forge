@@ -511,6 +511,8 @@ def _check_text_patterns(
     if file_path.endswith("forge/analyzers/security.py"):
         return findings
 
+    is_doc = file_path.lower().endswith((".md", ".rst", ".txt"))
+
     for lineno, line in enumerate(lines, start=1):
         stripped = line.strip()
         if not stripped or stripped.startswith(("#", "//", "*")):
@@ -546,7 +548,7 @@ def _check_text_patterns(
                 )
 
         # 2. Hardcoded credentials
-        if not is_test:
+        if not is_test and not is_doc:
             cred_match = HARDCODED_CRED_ASSIGN_RE.search(line)
             if cred_match:
                 var_name = cred_match.group(1)
@@ -580,8 +582,8 @@ def _check_text_patterns(
                         )
                     )
 
-        # 3. Unsafe configurations (DEBUG=True, verify=False, NODE_TLS_REJECT_UNAUTHORIZED=0, CORS="*")
-        if re.search(r"""(?i)\bDEBUG\s*=\s*True\b""", line) and not is_test:
+        # 3. Unsafe configurations (DEBUG=True, verify=False, NODE_TLS_REJECT_UNAUTHORIZED=0, InsecureSkipVerify: true, CORS="*")
+        if not is_doc and re.search(r"""(?i)\bDEBUG\s*=\s*True\b""", line) and not is_test:
             findings.append(
                 SecurityFinding(
                     finding_id=_make_sec_id("SEC-CFG-001", file_path, lineno, "debug_true"),
@@ -602,7 +604,10 @@ def _check_text_patterns(
                 )
             )
 
-        if re.search(r"""verify\s*=\s*False|NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*['"]?0""", line):
+        if not is_doc and re.search(
+            r"""verify\s*=\s*False|NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*['"]?0|InsecureSkipVerify\s*:\s*true""",
+            line,
+        ):
             findings.append(
                 SecurityFinding(
                     finding_id=_make_sec_id("SEC-CFG-002", file_path, lineno, "tls_disabled"),
@@ -618,12 +623,12 @@ def _check_text_patterns(
                     explanation="Disabling TLS certificate validation exposes network traffic to man-in-the-middle attacks.",
                     evidence=f"L{lineno}: {stripped[:140]}",
                     reproduction=f"Inspect {file_path}:L{lineno}.",
-                    suggested_fix="Remove `verify=False` / `NODE_TLS_REJECT_UNAUTHORIZED=0` and configure proper CA certificates.",
+                    suggested_fix="Remove `verify=False` / `NODE_TLS_REJECT_UNAUTHORIZED=0` / `InsecureSkipVerify: true` and configure proper CA certificates.",
                     verification_method="Confirm TLS validation is enabled and outbound HTTPS calls verify certificates.",
                 )
             )
 
-        if re.search(
+        if not is_doc and re.search(
             r"""["']?allow_origins["']?\s*[:=]\s*\[\s*["']\*["']\s*\]|Access-Control-Allow-Origin.*\*""",
             line,
         ):

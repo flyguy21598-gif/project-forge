@@ -1,11 +1,12 @@
-# Known Limitations — PROJECT FORGE v2.0.0
+# Known Limitations — PROJECT FORGE v2.1.0
 
 PROJECT FORGE prioritizes honest, evidence-backed engineering results over inflated claims. The following limitations are explicitly documented:
 
 1. **Language Depth:**
    - **Python** is supported end-to-end with full AST syntax parsing, relative & third-party import resolution, dependency manifest cross-checking, cyclomatic complexity, dead-code analysis, performance pattern detection, AST security analysis, and native `pytest` JUnit XML test execution & targeted failed-test re-runs.
    - **TypeScript / JavaScript** is supported end-to-end with broken relative import resolution, undeclared npm package checks, empty `catch` detection, leftover `debugger` detection, unused named ES imports, DOM XSS scanning, code duplication, and structured test execution/parsing (`node --test` TAP, Vitest `--reporter=json`, Jest `--json`). Full TypeScript type-checking still requires `tsc`.
-   - **Go & Rust** support inventory, dependency manifest parsing, offline CVE advisory matching, code duplication, and `go test -json` structured test parsing; full Go/Rust AST diagnostics remain on the roadmap.
+   - **Go** supports `go.mod` dependency parsing, offline CVE advisory matching, static diagnostics (empty `if err != nil {}`, discarded error returns, library `panic()`, `http.ListenAndServe` without timeouts, unused imports), TLS `InsecureSkipVerify: true` security checks, code duplication, and `go test -json` execution/parsing. Full Go type-checking still requires `go vet` / `go build`.
+   - **Rust** supports `Cargo.toml` dependency parsing (`dependencies`, `dev-dependencies`, `build-dependencies`), offline CVE advisory matching, code duplication, and `#[test]` discovery + `cargo test` execution/parsing; deeper Rust static diagnostics (`unsafe` block inspection / `clippy` integration) remain on the roadmap.
 
 2. **Static Security Scope (Not a Penetration Test):**
    - Security inspection performs static pattern analysis, AST call-site checks, configuration audits, and local CVE version comparisons.

@@ -304,6 +304,21 @@ def create_app(
             headers={"Content-Disposition": f'attachment; filename="{run_id}.sarif"'},
         )
 
+    @app.get("/api/runs/{run_id}/export/html")
+    def export_html_endpoint(run_id: str, download: bool = Query(default=False)) -> Response:
+        run = store.get_run(run_id)
+        if run is None:
+            raise HTTPException(status_code=404, detail=f"Run not found: {run_id}")
+        from forge.reporting.html_report import export_run_html
+
+        html_doc = export_run_html(run)
+        headers = (
+            {"Content-Disposition": f'attachment; filename="{run_id}_report.html"'}
+            if download
+            else {}
+        )
+        return Response(content=html_doc, media_type="text/html; charset=utf-8", headers=headers)
+
     @app.get("/api/runs/{run_id}/export/csv")
     def export_csv_endpoint(
         run_id: str,

@@ -224,26 +224,28 @@
           </a>
           <nav class="nav-links">
             <a href="#quickstart">Quick Start</a>
+            <a href="#live-reports">Live Reports</a>
             <a href="#modules">Modules</a>
-            <a href="#screenshots">Screenshots</a>
+            <a href="https://github.com/flyguy21598-gif/project-forge/blob/main/docs/COMPARISON.md">How We Compare</a>
             <a href="https://github.com/flyguy21598-gif/project-forge">GitHub Repo</a>
             <a href="https://github.com/flyguy21598-gif/project-forge/releases">Releases</a>
           </nav>
         </div>
         <h1>Local-First Code Diagnostics, Security Inspection &amp; Reproducible Engineering Reports</h1>
         <p class="lead">
-          100% free, MIT-licensed, and completely offline. Analyze repositories in seconds, enforce
-          SARIF 2.1.0 CI quality gates, run pytest behind an explicit consent gate, and diff runs in
-          SQLite to prove fixes actually worked.
+          100% free, MIT-licensed, and completely offline. Analyze Python, TypeScript/JavaScript, Go,
+          and Rust repositories in seconds, enforce SARIF 2.1.0 CI quality gates, run tests behind an
+          explicit consent gate, export standalone offline HTML reports, and diff runs in SQLite to
+          prove fixes actually worked.
         </p>
         <div class="cta-row">
           <a class="btn btn-primary" href="https://github.com/flyguy21598-gif/project-forge">
             View on GitHub
           </a>
-          <a class="btn btn-ghost" href="https://github.com/flyguy21598-gif/project-forge/releases/tag/v2.0.0">
-            Download v2.0.0 Release
+          <a class="btn btn-ghost" href="https://github.com/flyguy21598-gif/project-forge/releases/tag/v2.1.0">
+            Download v2.1.0 Release
           </a>
-          <a class="btn btn-ghost" href="#live-reports">Inspect Live CI Reports</a>
+          <a class="btn btn-ghost" href="sample-reports/report.html">Open Standalone HTML Report</a>
         </div>
       </div>
     </header>
@@ -264,7 +266,7 @@
           <pre id="code-local" style="display:none">git clone https://github.com/flyguy21598-gif/project-forge.git
 cd project-forge
 ./start.sh</pre>
-          <pre id="code-pip" style="display:none">pip install https://github.com/flyguy21598-gif/project-forge/releases/download/v2.0.0/project_forge-2.0.0-py3-none-any.whl
+          <pre id="code-pip" style="display:none">pip install https://github.com/flyguy21598-gif/project-forge/releases/download/v2.1.0/project_forge-2.1.0-py3-none-any.whl
 forge inspect . --fail-on high --sarif-out forge-results.sarif</pre>
           <pre id="code-action" style="display:none">- uses: flyguy21598-gif/project-forge@v2
   with:
@@ -277,7 +279,7 @@ forge inspect . --fail-on high --sarif-out forge-results.sarif</pre>
     sarif_file: forge-results.sarif</pre>
           <pre id="code-precommit" style="display:none">repos:
   - repo: https://github.com/flyguy21598-gif/project-forge
-    rev: v2.0.0
+    rev: v2.1.0
     hooks:
       - id: project-forge-inspect</pre>
         </section>
@@ -285,7 +287,10 @@ forge inspect . --fail-on high --sarif-out forge-results.sarif</pre>
         <section id="live-reports" class="section">
           <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:8px">
             <h2 style="margin:0">Live CI-Generated Sample Reports (Updated Automatically)</h2>
-            <img src="sample-reports/health-badge.svg" alt="Validation Fixture Health Badge" style="height:22px" onerror="this.style.display='none'" />
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <img src="sample-reports/health-badge.svg" alt="Validation Fixture Health Badge" style="height:22px" onerror="this.style.display='none'" />
+              <a class="tab-btn active" style="text-decoration:none" href="sample-reports/report.html">Open Full Offline HTML Report ↗</a>
+            </div>
           </div>
           <p style="color:var(--muted);margin-top:0">
             Generated live by GitHub Actions running <code>forge inspect ./validation_fixture --run-tests --confirm-test-execution</code>:
@@ -321,27 +326,27 @@ forge inspect . --fail-on high --sarif-out forge-results.sarif</pre>
           <div class="grid">
             <div class="card">
               <h3>Repository Intelligence</h3>
-              <p>Recursive file inventory, language/framework detection, manifest parsing, entry points, missing docs, unreferenced files, code duplication, and SHA-256 fingerprinting.</p>
+              <p>Recursive file inventory, language/framework detection, manifest parsing (Python, npm, Go, Rust Cargo.toml), entry points, missing docs, unreferenced files, code duplication, and SHA-256 fingerprinting.</p>
             </div>
             <div class="card">
               <h3>Evidence-Based Code Diagnostics</h3>
-              <p>Python AST &amp; JSON/JSONC/TOML/YAML/INI analysis distinguishing confirmed defects from static indicators, with reproduction steps, fixes, and verification methods.</p>
+              <p>Python AST, TypeScript/JavaScript, Go, and JSON/JSONC/TOML/YAML/INI analysis distinguishing confirmed defects from static indicators, with reproduction steps, fixes, and verification methods.</p>
             </div>
             <div class="card">
               <h3>Consent-Gated Testing Lab</h3>
-              <p>Static test discovery first; executes pytest only after explicit user confirmation inside an isolated subprocess with timeout enforcement and failure categorization.</p>
+              <p>Static test discovery first; executes pytest, node --test, Vitest, Jest, go test, and cargo test only after explicit user confirmation inside an isolated subprocess with timeout enforcement.</p>
             </div>
             <div class="card">
               <h3>Static Security Inspection</h3>
-              <p>Redacted credential &amp; API key checks, unsafe configs, offline CVE advisories, SQL/eval/subprocess/path-traversal indicators, and transparent non-pentest scoping.</p>
+              <p>Redacted credential &amp; API key checks, unsafe configs (Python/Node/Go TLS), 29+ built-in CVEs + offline OSV JSON importer, injection indicators, and transparent non-pentest scoping.</p>
             </div>
             <div class="card">
-              <h3>7 Reports + SARIF / JSON / CSV</h3>
-              <p>Auto-generates 7 Markdown engineering documents with SHA-256 checksums, plus SARIF 2.1.0 for GitHub Code Scanning, full JSON manifests, and 5 CSV datasets.</p>
+              <h3>7 Reports + Offline HTML / SARIF</h3>
+              <p>Auto-generates 7 Markdown engineering documents with SHA-256 checksums, plus a single-file offline HTML report, SARIF 2.1.0 for GitHub Code Scanning, SVG Health Badges, JSON, and 5 CSV datasets.</p>
             </div>
             <div class="card">
               <h3>Reproducibility &amp; Time Savings</h3>
-              <p>Persists every run in SQLite with tool versions, config snapshots, environmental diffing, fix-verification comparisons, and user-adjustable manual time baselines.</p>
+              <p>Persists every run in SQLite with tool versions, config snapshots, environmental diffing, GitHub PR Markdown fix-verification summaries, and user-adjustable manual time baselines.</p>
             </div>
           </div>
         </section>
@@ -349,8 +354,9 @@ forge inspect . --fail-on high --sarif-out forge-results.sarif</pre>
     </main>
 
     <footer>
-      PROJECT FORGE v1.0.0 · MIT License ·
+      PROJECT FORGE v2.1.0 · MIT License ·
       <a href="https://github.com/flyguy21598-gif/project-forge">GitHub</a> ·
+      <a href="https://github.com/flyguy21598-gif/project-forge/blob/main/docs/COMPARISON.md">How We Compare</a> ·
       <a href="https://github.com/flyguy21598-gif/project-forge/blob/main/docs/KNOWN_LIMITATIONS.md">Known Limitations</a> ·
       <a href="https://github.com/flyguy21598-gif/project-forge/blob/main/REPRODUCIBILITY.md">Reproducibility</a>
     </footer>

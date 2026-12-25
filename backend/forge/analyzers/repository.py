@@ -409,6 +409,41 @@ def _parse_go_mod(path: Path, rel_path: str) -> list[DependencyRecord]:
     return deps
 
 
+def _parse_cargo_toml(path: Path, rel_path: str) -> list[DependencyRecord]:
+    """Parse Rust dependencies from Cargo.toml using stdlib tomllib."""
+    deps: list[DependencyRecord] = []
+    try:
+        data = tomllib.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return deps
+
+    for section, is_dev in (
+        ("dependencies", False),
+        ("dev-dependencies", True),
+        ("build-dependencies", True),
+    ):
+        sec_map = data.get(section, {})
+        if not isinstance(sec_map, dict):
+            continue
+        for name, spec in sec_map.items():
+            if isinstance(spec, str):
+                ver = spec.strip()
+            elif isinstance(spec, dict):
+                ver = str(spec.get("version", "*")).strip()
+            else:
+                ver = "*"
+            deps.append(
+                DependencyRecord(
+                    ecosystem="rust",
+                    name=str(name),
+                    version_spec=ver or "*",
+                    source_file=rel_path,
+                    is_dev=is_dev,
+                )
+            )
+    return deps
+
+
 def _detect_frameworks(
     deps: list[DependencyRecord],
     files: list[FileRecord],
@@ -959,6 +994,8 @@ def analyze_repository(
                     dependencies.extend(_parse_requirements_txt(abs_path, rel_path))
                 elif filename == "go.mod":
                     dependencies.extend(_parse_go_mod(abs_path, rel_path))
+                elif filename == "Cargo.toml":
+                    dependencies.extend(_parse_cargo_toml(abs_path, rel_path))
 
             files.append(
                 FileRecord(
